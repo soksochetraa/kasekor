@@ -7,11 +7,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.bay"
+    namespace = "com.example.kasekor"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.bay"
+        applicationId = "com.example.kasekor"
         minSdk = 27
         targetSdk = 36
         versionCode = 1

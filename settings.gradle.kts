@@ -21,5 +21,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "bay"
+rootProject.name = "Kasekor"
 include(":app")

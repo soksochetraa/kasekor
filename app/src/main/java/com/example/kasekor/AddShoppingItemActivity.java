@@ -1,0 +1,721 @@
+package com.example.kasekor;
+
+import android.Manifest;
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.provider.MediaStore;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.util.Log;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.RelativeLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import androidx.core.content.res.ResourcesCompat;
+import androidx.lifecycle.ViewModelProvider;
+
+import com.bumptech.glide.Glide;
+import com.example.kasekor.model.ShoppingItem;
+import com.example.kasekor.viewmodel.ShoppingViewModel;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.storage.FirebaseStorage;
+import com.google.firebase.storage.StorageReference;
+import com.google.firebase.storage.UploadTask;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+public class AddShoppingItemActivity extends AppCompatActivity {
+
+    private static final String TAG = "AddItemActivity";
+    private static final int PICK_IMAGES_REQUEST = 100;
+    private static final int STORAGE_PERMISSION_REQUEST = 101;
+    private static final int MAX_IMAGES = 4;
+
+    private static final String EXTRA_EDIT_ITEM = "edit_item";
+    private static final int MINIMUM_PRICE = 500;
+
+    private ShoppingViewModel viewModel;
+
+    private LinearLayout imagesContainer;
+    private EditText etItemName, etPrice, etUnit, etDescription;
+    private Button btnAddImages, btnSubmit;
+    private TextView tvTitle;
+
+    private final List<Uri> selectedImages = new ArrayList<>();
+    private final List<String> existingImageUrls = new ArrayList<>();
+
+    private FirebaseStorage storage;
+    private StorageReference storageReference;
+
+    private LinearLayout dropdownContainer;
+    private TextView tvSelectedCategory;
+    private ImageView ivDropdownArrow;
+    private RelativeLayout btnSelectCategory;
+    private boolean isDropdownOpen = false;
+    private String selectedCategory = "";
+
+    private final String[] categories = {
+            "បន្លែ",
+            "ផ្លែឈើ",
+            "សម្ភារៈ",
+            "គ្រាប់ពូជ",
+            "ជី",
+            "ថ្នាំ",
+            "សម្ភារៈវេជ្ជសាស្ត្រ",
+            "ផ្សេងៗ"
+    };
+
+    private ShoppingItem editItem = null;
+    private boolean isEditMode = false;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_add_item);
+
+        // ✅ 1) detect edit mode early
+        checkEditModeEarly();
+
+        storage = FirebaseStorage.getInstance("gs://baydigitalecosystemmobileapp.firebasestorage.app");
+        storageReference = storage.getReference();
+
+        // ✅ 2) Correct ViewModel init (IMPORTANT)
+        viewModel = new ViewModelProvider(this).get(ShoppingViewModel.class);
+
+        // ✅ 3) init views
+        initializeViews();
+        setupCategoryDropdown();
+        clearSampleImages();
+
+        // ✅ 4) populate edit
+        if (isEditMode) populateEditData();
+
+        setupListeners();
+        setupPriceValidation();
+    }
+
+    // ✅ FIX: determine edit mode BEFORE initializeViews()
+    private void checkEditModeEarly() {
+        if (getIntent() != null && getIntent().hasExtra(EXTRA_EDIT_ITEM)) {
+            editItem = getIntent().getParcelableExtra(EXTRA_EDIT_ITEM);
+            isEditMode = editItem != null;
+            Log.d(TAG, "Edit mode = " + isEditMode + " item=" + (editItem != null ? editItem.getName() : "null"));
+        } else {
+            isEditMode = false;
+        }
+    }
+
+    private void setupPriceValidation() {
+        etPrice.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                String priceStr = s.toString().trim();
+                if (!priceStr.isEmpty()) {
+                    try {
+                        int price = Integer.parseInt(priceStr);
+                        if (price < MINIMUM_PRICE) {
+                            etPrice.setError("តម្លៃយ៉ាងហោចណាស់ក៏៥០០៛ដែរ");
+                            btnSubmit.setEnabled(false);
+                            btnSubmit.setBackgroundColor(Color.parseColor("#CCCCCC"));
+                        } else {
+                            etPrice.setError(null);
+                            btnSubmit.setEnabled(true);
+                            btnSubmit.setBackgroundColor(ContextCompat.getColor(AddShoppingItemActivity.this, R.color.primary));
+                        }
+                    } catch (NumberFormatException e) {
+                        etPrice.setError("តម្លៃមិនត្រឹមត្រូវ");
+                        btnSubmit.setEnabled(false);
+                        btnSubmit.setBackgroundColor(Color.parseColor("#CCCCCC"));
+                    }
+                } else {
+                    etPrice.setError(null);
+                    btnSubmit.setEnabled(true);
+                    btnSubmit.setBackgroundColor(ContextCompat.getColor(AddShoppingItemActivity.this, R.color.primary));
+                }
+            }
+        });
+    }
+
+    private void initializeViews() {
+        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+
+        imagesContainer = findViewById(R.id.imagesContainer);
+        btnAddImages = findViewById(R.id.btnAddImages);
+
+        etItemName = findViewById(R.id.etItemName);
+        etPrice = findViewById(R.id.etPrice);
+        etUnit = findViewById(R.id.etUnit);
+        etDescription = findViewById(R.id.etDescription);
+        btnSubmit = findViewById(R.id.btnSubmit);
+
+        dropdownContainer = findViewById(R.id.dropdownContainer);
+        tvSelectedCategory = findViewById(R.id.tvSelectedCategory);
+        ivDropdownArrow = findViewById(R.id.ivDropdownArrow);
+        btnSelectCategory = findViewById(R.id.btnSelectCategory);
+
+        try {
+            tvTitle = findViewById(R.id.tvTitle);
+        } catch (Exception e) {
+            tvTitle = null;
+        }
+
+        btnSubmit.setText(isEditMode ? "រក្សាទុកការផ្លាស់ប្តូរ" : "ដាក់ស្នើរ");
+    }
+
+    private void setupCategoryDropdown() {
+        dropdownContainer.removeAllViews();
+
+        for (int i = 0; i < categories.length; i++) {
+            String category = categories[i];
+
+            TextView categoryItem = new TextView(this);
+            categoryItem.setText(category);
+            categoryItem.setTag(category);
+            categoryItem.setPadding(dpToPx(16), dpToPx(12), dpToPx(16), dpToPx(12));
+            categoryItem.setTypeface(ResourcesCompat.getFont(this, R.font.kantumruypro_medium));
+            categoryItem.setTextSize(15);
+            categoryItem.setTextColor(ContextCompat.getColor(this, android.R.color.black));
+            categoryItem.setBackgroundResource(R.drawable.category_item_background);
+            categoryItem.setClickable(true);
+
+            categoryItem.setOnClickListener(v -> {
+                selectedCategory = category;
+                tvSelectedCategory.setText(category);
+                tvSelectedCategory.setTextColor(ContextCompat.getColor(this, android.R.color.black));
+                closeDropdown();
+                Toast.makeText(this, "បានជ្រើសរើស: " + category, Toast.LENGTH_SHORT).show();
+            });
+
+            dropdownContainer.addView(categoryItem);
+
+            if (i < categories.length - 1) {
+                View divider = new View(this);
+                LinearLayout.LayoutParams dividerParams = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, 1);
+                divider.setLayoutParams(dividerParams);
+                divider.setBackgroundColor(Color.parseColor("#EEEEEE"));
+                dropdownContainer.addView(divider);
+            }
+        }
+
+        if (!isEditMode && categories.length > 0) {
+            selectedCategory = categories[0];
+            tvSelectedCategory.setText(selectedCategory);
+            tvSelectedCategory.setTextColor(ContextCompat.getColor(this, android.R.color.black));
+        }
+    }
+
+    private void clearSampleImages() {
+        imagesContainer.removeAllViews();
+    }
+
+    private void populateEditData() {
+        if (editItem == null) return;
+
+        if (tvTitle != null) tvTitle.setText("កែប្រែទំនិញ");
+
+        etItemName.setText(editItem.getName());
+        etPrice.setText(editItem.getPrice());
+        etUnit.setText(editItem.getUnit());
+        etDescription.setText(editItem.getDescription());
+
+        selectedCategory = editItem.getCategory();
+        if (selectedCategory != null && !selectedCategory.isEmpty()) {
+            tvSelectedCategory.setText(selectedCategory);
+            tvSelectedCategory.setTextColor(ContextCompat.getColor(this, android.R.color.black));
+        }
+
+        existingImageUrls.clear();
+        selectedImages.clear();
+        imagesContainer.removeAllViews();
+
+        if (editItem.getImages() != null && !editItem.getImages().isEmpty()) {
+            existingImageUrls.addAll(editItem.getImages());
+            for (String url : existingImageUrls) {
+                addExistingImageToContainer(url);
+            }
+        }
+
+        btnSubmit.setText("រក្សាទុកការផ្លាស់ប្តូរ");
+    }
+
+    private void addExistingImageToContainer(String imageUrl) {
+        View itemView = getLayoutInflater().inflate(R.layout.image_border_item_shopping, null);
+        ImageView ivImage = itemView.findViewById(R.id.ivSelectedImage);
+        ImageView ivRemove = itemView.findViewById(R.id.ivRemove);
+
+        Glide.with(this)
+                .load(imageUrl)
+                .placeholder(R.drawable.img)
+                .centerCrop()
+                .into(ivImage);
+
+        itemView.setTag("existing:" + imageUrl);
+
+        ivRemove.setOnClickListener(v -> {
+            Object tag = itemView.getTag();
+            if (tag != null && tag.toString().startsWith("existing:")) {
+                String url = tag.toString().replace("existing:", "");
+                existingImageUrls.remove(url);
+            }
+            imagesContainer.removeView(itemView);
+        });
+
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dpToPx(110), dpToPx(110));
+        lp.setMargins(0, 0, dpToPx(12), 0);
+        itemView.setLayoutParams(lp);
+
+        imagesContainer.addView(itemView);
+    }
+
+    // ✅ FIX: remove by TAG, not position
+    private void addNewImageToContainer(Uri imageUri) {
+        View itemView = getLayoutInflater().inflate(R.layout.image_border_item_shopping, null);
+        ImageView ivImage = itemView.findViewById(R.id.ivSelectedImage);
+        ImageView ivRemove = itemView.findViewById(R.id.ivRemove);
+
+        Glide.with(this)
+                .load(imageUri)
+                .placeholder(R.drawable.img)
+                .centerCrop()
+                .into(ivImage);
+
+        String uriStr = imageUri.toString();
+        itemView.setTag("new:" + uriStr);
+
+        ivRemove.setOnClickListener(v -> {
+            Object tag = itemView.getTag();
+            if (tag != null && tag.toString().startsWith("new:")) {
+                String u = tag.toString().replace("new:", "");
+                removeSelectedUri(u);
+            }
+            imagesContainer.removeView(itemView);
+        });
+
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dpToPx(110), dpToPx(110));
+        lp.setMargins(0, 0, dpToPx(12), 0);
+        itemView.setLayoutParams(lp);
+
+        imagesContainer.addView(itemView);
+    }
+
+    private void removeSelectedUri(String uriString) {
+        for (int i = 0; i < selectedImages.size(); i++) {
+            if (selectedImages.get(i) != null && uriString.equals(selectedImages.get(i).toString())) {
+                selectedImages.remove(i);
+                return;
+            }
+        }
+    }
+
+    private void setupListeners() {
+        btnSelectCategory.setOnClickListener(v -> {
+            if (isDropdownOpen) closeDropdown();
+            else openDropdown();
+        });
+
+        findViewById(R.id.main).setOnTouchListener((v, event) -> {
+            if (isDropdownOpen) closeDropdown();
+            return false;
+        });
+
+        btnAddImages.setOnClickListener(v -> {
+            if (selectedImages.size() + existingImageUrls.size() >= MAX_IMAGES) {
+                Toast.makeText(this, "អ្នកអាចបញ្ចូលរូបភាពបានត្រឹម " + MAX_IMAGES + " រូប", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            if (checkStoragePermission()) openImagePicker();
+            else requestStoragePermission();
+        });
+
+        btnSubmit.setOnClickListener(v -> {
+            if (!validateInput()) return;
+            if (isEditMode) updateShoppingItem();
+            else createShoppingItem();
+        });
+    }
+
+    private void openDropdown() {
+        isDropdownOpen = true;
+        animateDropdown(true);
+        ivDropdownArrow.setImageResource(R.drawable.ic_chevron_up);
+        btnSelectCategory.setBackgroundResource(R.drawable.input_field_background_active);
+    }
+
+    private void closeDropdown() {
+        isDropdownOpen = false;
+        animateDropdown(false);
+        ivDropdownArrow.setImageResource(R.drawable.ic_chevron_down);
+        btnSelectCategory.setBackgroundResource(R.drawable.input_field_background);
+    }
+
+    private void animateDropdown(boolean show) {
+        if (show) {
+            dropdownContainer.setAlpha(0f);
+            dropdownContainer.setVisibility(View.VISIBLE);
+            dropdownContainer.animate().alpha(1f).setDuration(200).setListener(null);
+        } else {
+            dropdownContainer.animate()
+                    .alpha(0f)
+                    .setDuration(200)
+                    .setListener(new AnimatorListenerAdapter() {
+                        @Override
+                        public void onAnimationEnd(Animator animation) {
+                            dropdownContainer.setVisibility(View.GONE);
+                        }
+                    });
+        }
+    }
+
+    private int dpToPx(int dp) {
+        float density = getResources().getDisplayMetrics().density;
+        return Math.round(dp * density);
+    }
+
+    private boolean checkStoragePermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            return ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_IMAGES)
+                    == PackageManager.PERMISSION_GRANTED;
+        } else {
+            return ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE)
+                    == PackageManager.PERMISSION_GRANTED;
+        }
+    }
+
+    private void requestStoragePermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            ActivityCompat.requestPermissions(this,
+                    new String[]{Manifest.permission.READ_MEDIA_IMAGES},
+                    STORAGE_PERMISSION_REQUEST);
+        } else {
+            ActivityCompat.requestPermissions(this,
+                    new String[]{Manifest.permission.READ_EXTERNAL_STORAGE},
+                    STORAGE_PERMISSION_REQUEST);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == STORAGE_PERMISSION_REQUEST) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                openImagePicker();
+            } else {
+                Toast.makeText(this, "ការអនុញ្ញាតត្រូវបានបដិសេធ។ មិនអាចជ្រើសរូបភាពបានទេ។", Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
+    private void openImagePicker() {
+        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+        intent.setType("image/*");
+        intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+        startActivityForResult(Intent.createChooser(intent, "ជ្រើសរូបភាព"), PICK_IMAGES_REQUEST);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+
+        if (requestCode == PICK_IMAGES_REQUEST && resultCode == RESULT_OK && data != null) {
+
+            if (data.getClipData() != null) {
+                int count = data.getClipData().getItemCount();
+                for (int i = 0; i < count && (selectedImages.size() + existingImageUrls.size()) < MAX_IMAGES; i++) {
+                    Uri uri = data.getClipData().getItemAt(i).getUri();
+                    selectedImages.add(uri);
+                    addNewImageToContainer(uri);
+                }
+            } else if (data.getData() != null) {
+                Uri uri = data.getData();
+                selectedImages.add(uri);
+                addNewImageToContainer(uri);
+            }
+
+            if (selectedImages.size() + existingImageUrls.size() >= MAX_IMAGES) {
+                Toast.makeText(this, "បានឈប់ជ្រើសរូបភាពនៅ " + MAX_IMAGES + " រូប", Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
+    private boolean validateInput() {
+        if (etItemName.getText().toString().trim().isEmpty()) {
+            Toast.makeText(this, "សូមបញ្ចូលឈ្មោះទំនិញ", Toast.LENGTH_SHORT).show();
+            etItemName.requestFocus();
+            return false;
+        }
+
+        if (selectedCategory == null || selectedCategory.trim().isEmpty()) {
+            Toast.makeText(this, "សូមជ្រើសរើសប្រភេទ", Toast.LENGTH_SHORT).show();
+            btnSelectCategory.requestFocus();
+            return false;
+        }
+
+        String priceStr = etPrice.getText().toString().trim();
+        if (priceStr.isEmpty()) {
+            Toast.makeText(this, "សូមបញ្ចូលតម្លៃ", Toast.LENGTH_SHORT).show();
+            etPrice.requestFocus();
+            return false;
+        }
+
+        try {
+            int price = Integer.parseInt(priceStr);
+            if (price < MINIMUM_PRICE) {
+                etPrice.setError("តម្លៃត្រូវតែយ៉ាងហោចណាស់ " + MINIMUM_PRICE + " ៛");
+                etPrice.requestFocus();
+                return false;
+            }
+        } catch (NumberFormatException e) {
+            Toast.makeText(this, "តម្លៃមិនត្រឹមត្រូវ", Toast.LENGTH_SHORT).show();
+            etPrice.requestFocus();
+            return false;
+        }
+
+        if (etUnit.getText().toString().trim().isEmpty()) {
+            Toast.makeText(this, "សូមបញ្ចូលឯកតា", Toast.LENGTH_SHORT).show();
+            etUnit.requestFocus();
+            return false;
+        }
+
+        if (selectedImages.isEmpty() && existingImageUrls.isEmpty()) {
+            Toast.makeText(this, "សូមបញ្ចូលរូបភាព", Toast.LENGTH_SHORT).show();
+            return false;
+        }
+
+        return true;
+    }
+
+    private void createShoppingItem() {
+
+        String userId = FirebaseAuth.getInstance().getCurrentUser() != null
+                ? FirebaseAuth.getInstance().getCurrentUser().getUid()
+                : "user_12345";
+
+        btnSubmit.setEnabled(false);
+        btnSubmit.setText("កំពុងដាក់រូបភាព...");
+
+        uploadImagesToFirebase(userId, new ImageUploadCallback() {
+            @Override
+            public void onSuccess(List<String> downloadUrls) {
+                ShoppingItem item = new ShoppingItem();
+                item.setItemId(UUID.randomUUID().toString());
+                item.setName(etItemName.getText().toString().trim());
+                item.setCategory(selectedCategory);
+                item.setDescription(etDescription.getText().toString().trim());
+                item.setPrice(etPrice.getText().toString().trim());
+                item.setUnit(etUnit.getText().toString().trim());
+                item.setImages(downloadUrls);
+                item.setUserId(userId);
+                item.setRating(0.0f);
+                item.setReview_count(0);
+                item.setCreatedAt(System.currentTimeMillis());
+                item.setUpdatedAt(System.currentTimeMillis());
+
+                // ✅ defaults
+                item.setStatus("active");
+                item.setVisibility("visible");
+                item.setModeration(null);
+
+                btnSubmit.setText("កំពុងបន្ថែមទំនិញ...");
+
+                viewModel.createShoppingItem(item, new ShoppingViewModel.ShoppingItemCallback<ShoppingItem>() {
+                    @Override
+                    public void onSuccess(ShoppingItem item) {
+                        Toast.makeText(AddShoppingItemActivity.this, " ទំនិញត្រូវបានបន្ថែមដោយជោគជ័យ", Toast.LENGTH_SHORT).show();
+                        finish();
+                    }
+
+                    @Override
+                    public void onError(String error) {
+                        Toast.makeText(AddShoppingItemActivity.this, " កំហុស: " + error, Toast.LENGTH_SHORT).show();
+                        btnSubmit.setEnabled(true);
+                        btnSubmit.setText("ដាក់ស្នើរ");
+                    }
+                });
+            }
+
+            @Override
+            public void onError(String error) {
+                Toast.makeText(AddShoppingItemActivity.this, " ផ្ទុករូបភាពបរាជ័យ: " + error, Toast.LENGTH_SHORT).show();
+                btnSubmit.setEnabled(true);
+                btnSubmit.setText("ដាក់ស្នើរ");
+            }
+        });
+    }
+
+    private void updateShoppingItem() {
+        if (editItem == null) {
+            Toast.makeText(this, " ទិន្នន័យទំនិញមិនត្រឹមត្រូវ", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String userId = FirebaseAuth.getInstance().getCurrentUser() != null
+                ? FirebaseAuth.getInstance().getCurrentUser().getUid()
+                : "user_12345";
+
+        btnSubmit.setEnabled(false);
+        btnSubmit.setText("កំពុងធ្វើបច្ចុប្បន្នភាព...");
+
+        if (!selectedImages.isEmpty()) {
+            uploadImagesToFirebase(userId, new ImageUploadCallback() {
+                @Override
+                public void onSuccess(List<String> downloadUrls) {
+                    List<String> all = new ArrayList<>(existingImageUrls);
+                    all.addAll(downloadUrls);
+                    updateItemInDatabase(all);
+                }
+
+                @Override
+                public void onError(String error) {
+                    Toast.makeText(AddShoppingItemActivity.this, " ផ្ទុករូបភាពបរាជ័យ: " + error, Toast.LENGTH_SHORT).show();
+                    btnSubmit.setEnabled(true);
+                    btnSubmit.setText("រក្សាទុកការផ្លាស់ប្តូរ");
+                }
+            });
+        } else {
+            updateItemInDatabase(existingImageUrls);
+        }
+    }
+
+    private void updateItemInDatabase(List<String> imageUrls) {
+        if (editItem == null) return;
+
+        editItem.setName(etItemName.getText().toString().trim());
+        editItem.setCategory(selectedCategory);
+        editItem.setDescription(etDescription.getText().toString().trim());
+        editItem.setPrice(etPrice.getText().toString().trim());
+        editItem.setUnit(etUnit.getText().toString().trim());
+        editItem.setImages(imageUrls);
+        editItem.setUpdatedAt(System.currentTimeMillis());
+
+        // ✅ USER FIXED -> SHOW AGAIN ON MARKETPLACE
+        editItem.setVisibility("visible");
+        editItem.setStatus("active");
+        editItem.setModeration(null);
+
+        viewModel.updateShoppingItem(editItem, new ShoppingViewModel.ShoppingItemCallback<ShoppingItem>() {
+            @Override
+            public void onSuccess(ShoppingItem item) {
+                Toast.makeText(AddShoppingItemActivity.this, " បានធ្វើបច្ចុប្បន្នភាពដោយជោគជ័យ", Toast.LENGTH_SHORT).show();
+                finish();
+            }
+
+            @Override
+            public void onError(String error) {
+                Toast.makeText(AddShoppingItemActivity.this, " កំហុស: " + error, Toast.LENGTH_SHORT).show();
+                btnSubmit.setEnabled(true);
+                btnSubmit.setText("រក្សាទុកការផ្លាស់ប្តូរ");
+            }
+        });
+    }
+
+    private void uploadImagesToFirebase(String userId, ImageUploadCallback callback) {
+        if (selectedImages.isEmpty()) {
+            callback.onSuccess(new ArrayList<>());
+            return;
+        }
+
+        List<String> downloadUrls = new ArrayList<>();
+        int totalImages = selectedImages.size();
+        final int[] uploadedCount = {0};
+
+        for (int i = 0; i < selectedImages.size(); i++) {
+            Uri imageUri = selectedImages.get(i);
+
+            Uri compressedUri = compressImage(imageUri);
+            if (compressedUri == null) compressedUri = imageUri;
+
+            String filename = "marketplace/" + userId + "_" + System.currentTimeMillis() + "_" + UUID.randomUUID().toString() + ".jpg";
+            StorageReference fileRef = storageReference.child(filename);
+
+            UploadTask uploadTask = fileRef.putFile(compressedUri);
+            uploadTask.addOnSuccessListener(taskSnapshot -> {
+                fileRef.getDownloadUrl().addOnSuccessListener(downloadUri -> {
+                    downloadUrls.add(downloadUri.toString());
+                    uploadedCount[0]++;
+
+                    int progress = (uploadedCount[0] * 100) / totalImages;
+                    btnSubmit.setText("កំពុងដាក់រូបភាព... " + progress + "%");
+
+                    if (uploadedCount[0] == totalImages) {
+                        callback.onSuccess(downloadUrls);
+                    }
+                }).addOnFailureListener(e -> callback.onError("ទាញយក URL មិនអាចទៅរួច: " + e.getMessage()));
+            }).addOnFailureListener(e -> callback.onError("ផ្ទុករូបភាពបរាជ័យ: " + e.getMessage()));
+        }
+    }
+
+    private Uri compressImage(Uri imageUri) {
+        try {
+            Bitmap bitmap = MediaStore.Images.Media.getBitmap(getContentResolver(), imageUri);
+
+            int width = bitmap.getWidth();
+            int height = bitmap.getHeight();
+            float ratio = (float) width / height;
+
+            int newWidth = 1024;
+            int newHeight = (int) (newWidth / ratio);
+            if (newHeight > 1024) {
+                newHeight = 1024;
+                newWidth = (int) (newHeight * ratio);
+            }
+
+            Bitmap resized = Bitmap.createScaledBitmap(bitmap, newWidth, newHeight, true);
+
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            resized.compress(Bitmap.CompressFormat.JPEG, 80, baos);
+            byte[] data = baos.toByteArray();
+
+            File tempFile = File.createTempFile("compressed", ".jpg", getCacheDir());
+            FileOutputStream fos = new FileOutputStream(tempFile);
+            fos.write(data);
+            fos.flush();
+            fos.close();
+
+            return Uri.fromFile(tempFile);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    interface ImageUploadCallback {
+        void onSuccess(List<String> downloadUrls);
+        void onError(String error);
+    }
+
+    public static Intent newIntent(Context context) {
+        return new Intent(context, AddShoppingItemActivity.class);
+    }
+
+    public static Intent newIntentForEdit(Context context, ShoppingItem item) {
+        Intent intent = new Intent(context, AddShoppingItemActivity.class);
+        intent.putExtra(EXTRA_EDIT_ITEM, item);
+        return intent;
+    }
+}

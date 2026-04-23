@@ -48,7 +48,7 @@
     <!-- For sharing app-specific directories -->
     <external-files-path
         name="my_images"
-        path="Android/data/com.example.bay/files/Pictures" />
+        path="Android/data/com.example.kasekor/files/Pictures" />
 
     <!-- For root of external storage -->
     <root-path

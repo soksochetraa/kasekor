@@ -7,7 +7,7 @@
 
     <fragment
         android:id="@+id/learninghubFragment"
-        android:name="com.example.bay.fragment.LearninghubFragment"
+        android:name="com.example.kasekor.fragment.LearninghubFragment"
         android:label="Learning Hub"
         tools:layout="@layout/fragment_learninghub">
 
@@ -19,7 +19,7 @@
 
     <fragment
         android:id="@+id/cardDetailFragment"
-        android:name="com.example.bay.fragment.CardDetailFragment"
+        android:name="com.example.kasekor.fragment.CardDetailFragment"
         android:label="Card Detail"
         tools:layout="@layout/fragment_card_detail">
 

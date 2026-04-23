@@ -1,0 +1,230 @@
+package com.example.kasekor.fragment;
+
+import static android.view.View.VISIBLE;
+
+import android.os.Bundle;
+import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Toast;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+
+import com.bumptech.glide.Glide;
+import com.example.kasekor.HomeActivity;
+import com.example.kasekor.R;
+import com.example.kasekor.adapter.PostCardUserAdapter;
+import com.example.kasekor.databinding.FragmentCommunityAccountBinding;
+import com.example.kasekor.model.Chat;
+import com.example.kasekor.repository.ChatRepository;
+import com.example.kasekor.repository.UserRepository;
+import com.example.kasekor.viewmodel.SharedUserViewModel;
+import androidx.lifecycle.ViewModelProvider;
+
+import java.util.Objects;
+
+public class CommunityAccountFragment extends Fragment {
+
+    private static final String ARG_USER_ID = "user_id";
+    private String userId;
+
+    private FragmentCommunityAccountBinding binding;
+    private UserRepository userRepository;
+    private ChatRepository chatRepository;
+    private HomeActivity homeActivity;
+
+    public CommunityAccountFragment() {
+    }
+
+    public static CommunityAccountFragment newInstance(String userId) {
+        CommunityAccountFragment fragment = new CommunityAccountFragment();
+        Bundle args = new Bundle();
+        args.putString(ARG_USER_ID, userId);
+        fragment.setArguments(args);
+        return fragment;
+    }
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        userRepository = new UserRepository();
+        chatRepository = new ChatRepository();
+        homeActivity = (HomeActivity) requireActivity();
+        if (getArguments() != null) {
+            userId = getArguments().getString(ARG_USER_ID);
+        }
+    }
+
+    @Override
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        binding = FragmentCommunityAccountBinding.inflate(inflater, container, false);
+
+        String currentUserId = homeActivity.getCurrentUserId();
+
+        if (currentUserId == null) {
+            return binding.getRoot();
+        }
+
+        if (currentUserId.equals(userId)) {
+            binding.btnSetting.setVisibility(VISIBLE);
+            binding.btnEditProfile.setVisibility(VISIBLE);
+            binding.btnBack.setVisibility(View.GONE);
+            binding.constraintLayout6.setVisibility(View.GONE);
+        } else {
+            binding.btnSetting.setVisibility(View.GONE);
+            binding.btnEditProfile.setVisibility(View.GONE);
+            binding.btnBack.setVisibility(VISIBLE);
+            binding.constraintLayout6.setVisibility(VISIBLE);
+            binding.tvActivityHeader.setText("ការផ្សព្វផ្សាយរបស់គាត់");
+        }
+        return binding.getRoot();
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        if (userId == null) return;
+
+        HomeActivity activity = (HomeActivity) getActivity();
+        if (activity == null) return;
+
+        String currentUserId = activity.getCurrentUserId();
+        if (currentUserId == null) {
+            Toast.makeText(requireContext(), "You need to be logged in", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        binding.message.setOnClickListener(v -> {
+            if (currentUserId.equals(userId)) {
+                activity.navigateTo(R.id.nav_message, new MessageFragment());
+            } else {
+                startChatWithUser(currentUserId, userId);
+            }
+        });
+
+        binding.ViewSellProfile.setOnClickListener(v -> {
+            String userName = binding.tvName.getText().toString();
+            activity.LoadFragment(UserMarketplaceFragment.newInstance(userId, userName));
+        });
+
+        binding.btnSetting.setOnClickListener(v -> {
+            activity.LoadFragment(new SettingFragment());
+        });
+
+        binding.btnBack.setOnClickListener(v -> {
+            activity.onBackPressed();
+        });
+
+        binding.btnEditProfile.setOnClickListener(v -> {
+            activity.LoadFragment(EditProfileFragment.newInstance(userId));
+        });
+
+        if (currentUserId.equals(userId)) {
+            SharedUserViewModel sharedUserViewModel = new ViewModelProvider(requireActivity()).get(SharedUserViewModel.class);
+            sharedUserViewModel.getCurrentUser().observe(getViewLifecycleOwner(), user -> {
+                populateProfileUI(user);
+            });
+        } else {
+            userRepository.getUserById(userId, new UserRepository.UserCallback<com.example.kasekor.model.User>() {
+                @Override
+                public void onSuccess(com.example.kasekor.model.User user) {
+                    populateProfileUI(user);
+                }
+
+                @Override
+                public void onError(String errorMsg) {
+                    Log.e("CommunityAccount", "Error loading user: " + errorMsg);
+                }
+            });
+        }
+
+        PostCardUserAdapter adapter = new PostCardUserAdapter(requireContext(), userId);
+        binding.recyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
+        binding.recyclerView.setHasFixedSize(true);
+        binding.recyclerView.setAdapter(adapter);
+
+        adapter.setOnDataChangedListener(new PostCardUserAdapter.OnDataChangedListener() {
+            @Override
+            public void onDataChanged(boolean isEmpty) {
+                if (binding == null) return;
+
+                if (isEmpty) {
+                    binding.recyclerView.setVisibility(View.GONE);
+                    binding.tvActivityHeader.setVisibility(View.GONE);
+                    binding.emptyState.setVisibility(VISIBLE);
+                } else {
+                    binding.recyclerView.setVisibility(VISIBLE);
+                    binding.tvActivityHeader.setVisibility(VISIBLE);
+                    binding.emptyState.setVisibility(View.GONE);
+                }
+            }
+        });
+    }
+
+    private void populateProfileUI(com.example.kasekor.model.User user) {
+        if (binding == null || user == null) return;
+
+        String bio = user.getBio() != null ? user.getBio() : "no bio yet!!";
+        String role = user.getRole();
+
+        if (role == null) {
+            return;
+        } else {
+            binding.tvRole.setText(role);
+        }
+
+        if (user.isUserVerified()) {
+            binding.verified.setVisibility(VISIBLE);
+        } else {
+            binding.verified.setVisibility(View.GONE);
+        }
+
+        binding.tvName.setText(user.getFirstName() + " " + user.getLastName());
+        binding.tvBio.setText(bio);
+        binding.tvLocation.setText(user.getLocation());
+
+        Glide.with(requireContext())
+                .load(user.getProfileImageUrl())
+                .placeholder(R.drawable.img)
+                .into(binding.profileImage);
+    }
+
+    private void startChatWithUser(String currentUserId, String otherUserId) {
+        HomeActivity activity = (HomeActivity) getActivity();
+        if (activity == null) return;
+
+        activity.showLoading();
+        binding.message.setEnabled(false);
+
+        chatRepository.getOrCreateChat(currentUserId, otherUserId, new ChatRepository.ChatCallback<Chat>() {
+            @Override
+            public void onSuccess(Chat chat) {
+                activity.hideLoading();
+                binding.message.setEnabled(true);
+
+                PersonalMessageFragment fragment = PersonalMessageFragment.newInstance(chat.getChatId(), otherUserId);
+                activity.LoadFragment(fragment);
+            }
+
+            @Override
+            public void onError(String error) {
+                activity.hideLoading();
+                binding.message.setEnabled(true);
+
+                Log.e("CommunityAccount", "Error creating chat: " + error);
+                Toast.makeText(requireContext(), "Failed to start chat: " + error, Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
+    }
+}
