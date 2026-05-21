@@ -254,6 +254,57 @@ public class ChatRepository {
         });
     }
 
+    public void deleteMessage(String chatId, String messageId, ChatCallback<Void> callback) {
+        FirebaseDBHelper.getChatMessagesRef(chatId).child(messageId).removeValue()
+                .addOnSuccessListener(aVoid -> {
+                    recalculateLastMessage(chatId);
+                    if (callback != null) callback.onSuccess(null);
+                })
+                .addOnFailureListener(e -> {
+                    if (callback != null) callback.onError(e.getMessage());
+                });
+    }
+
+    private void recalculateLastMessage(String chatId) {
+        FirebaseDBHelper.getChatMessagesRef(chatId)
+                .orderByChild("timestamp")
+                .limitToLast(1)
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        if (snapshot.exists()) {
+                            Map<String, Object> updates = new HashMap<>();
+                            for (DataSnapshot messageSnapshot : snapshot.getChildren()) {
+                                Message message = messageSnapshot.getValue(Message.class);
+                                if (message != null) {
+                                    updates.put("lastMessage", message.getText());
+                                    updates.put("lastMessageType", message.getType());
+                                    updates.put("lastMessageSenderId", message.getSenderId());
+                                    updates.put("lastMessageTime", message.getTimestamp());
+                                }
+                            }
+                            FirebaseDBHelper.getChatRef(chatId).updateChildren(updates);
+                        } else {
+                            // No messages left, delete the chat
+                            FirebaseDBHelper.getChatRef(chatId).addListenerForSingleValueEvent(new ValueEventListener() {
+                                @Override
+                                public void onDataChange(@NonNull DataSnapshot chatSnap) {
+                                    Chat chat = chatSnap.getValue(Chat.class);
+                                    if (chat != null) {
+                                        deleteChatForBothUsers(chatId, chat.getUser1Id(), chat.getUser2Id(), null);
+                                    }
+                                }
+                                @Override public void onCancelled(@NonNull DatabaseError error) {}
+                            });
+                        }
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                    }
+                });
+    }
+
     private void sendFCMPushNotification(Message message) {
         UserRepository userRepository = new UserRepository();
         userRepository.getUserById(message.getSenderId(), new UserRepository.UserCallback<com.example.kasekor.model.User>() {

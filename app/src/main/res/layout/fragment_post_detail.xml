@@ -159,7 +159,7 @@
                         android:id="@+id/singleImage"
                         android:layout_width="0dp"
                         android:layout_height="0dp"
-                        android:background="@drawable/bg_image_placeholder"
+                        android:background="@drawable/img"
                         android:scaleType="centerCrop"
                         android:visibility="gone"
                         app:layout_constraintBottom_toBottomOf="parent"
@@ -184,7 +184,7 @@
                             android:layout_height="match_parent"
                             android:layout_marginEnd="2dp"
                             android:layout_weight="1"
-                            android:background="@drawable/bg_image_placeholder"
+                            android:background="@drawable/img"
                             android:scaleType="centerCrop" />
 
                         <ImageView
@@ -193,7 +193,7 @@
                             android:layout_height="match_parent"
                             android:layout_marginStart="2dp"
                             android:layout_weight="1"
-                            android:background="@drawable/bg_image_placeholder"
+                            android:background="@drawable/img"
                             android:scaleType="centerCrop" />
                     </LinearLayout>
 
@@ -212,7 +212,7 @@
                             android:layout_width="0dp"
                             android:layout_height="0dp"
                             android:layout_marginEnd="2dp"
-                            android:background="@drawable/bg_image_placeholder"
+                            android:background="@drawable/img"
                             android:scaleType="centerCrop"
                             app:layout_constraintBottom_toBottomOf="parent"
                             app:layout_constraintEnd_toStartOf="@+id/threeImagesRightContainer"
@@ -235,7 +235,7 @@
                                 android:layout_height="0dp"
                                 android:layout_marginBottom="2dp"
                                 android:layout_weight="1"
-                                android:background="@drawable/bg_image_placeholder"
+                                android:background="@drawable/img"
                                 android:scaleType="centerCrop" />
 
                             <ImageView
@@ -244,7 +244,7 @@
                                 android:layout_height="0dp"
                                 android:layout_marginTop="2dp"
                                 android:layout_weight="1"
-                                android:background="@drawable/bg_image_placeholder"
+                                android:background="@drawable/img"
                                 android:scaleType="centerCrop" />
                         </LinearLayout>
                     </androidx.constraintlayout.widget.ConstraintLayout>
@@ -273,7 +273,7 @@
                                 android:id="@+id/fourImage1"
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"
-                                android:background="@drawable/bg_image_placeholder"
+                                android:background="@drawable/img"
                                 android:scaleType="centerCrop" />
                         </FrameLayout>
 
@@ -289,7 +289,7 @@
                                 android:id="@+id/fourImage2"
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"
-                                android:background="@drawable/bg_image_placeholder"
+                                android:background="@drawable/img"
                                 android:scaleType="centerCrop" />
                         </FrameLayout>
 
@@ -305,7 +305,7 @@
                                 android:id="@+id/fourImage3"
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"
-                                android:background="@drawable/bg_image_placeholder"
+                                android:background="@drawable/img"
                                 android:scaleType="centerCrop" />
                         </FrameLayout>
 
@@ -322,7 +322,7 @@
                                 android:id="@+id/fourImage4"
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent"
-                                android:background="@drawable/bg_image_placeholder"
+                                android:background="@drawable/img"
                                 android:scaleType="centerCrop" />
 
                             <View

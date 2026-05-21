@@ -386,6 +386,12 @@ public class AuthenticationLogInActivity extends AppCompatActivity {
 
         android.app.AlertDialog dialog = builder.create();
 
+        if (dialog.getWindow() != null) {
+            dialog.setCancelable(false);
+            dialog.setCanceledOnTouchOutside(false);
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        }
+
         ConstraintLayout layoutTwoBtn = view.findViewById(R.id.constraintLayout6);
         ConstraintLayout layoutOneBtn = view.findViewById(R.id.constraintLayout7);
 
@@ -424,7 +430,15 @@ public class AuthenticationLogInActivity extends AppCompatActivity {
             });
         }
 
+        dialog.setCancelable(false);
         dialog.show();
+
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setLayout(
+                    (int) (getResources().getDisplayMetrics().widthPixels * 0.9),
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+            );
+        }
     }
 
     @Override

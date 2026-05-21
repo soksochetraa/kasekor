@@ -298,7 +298,7 @@ public class PostEditFragment extends Fragment {
             );
             imageView.setLayoutParams(imageParams);
             imageView.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            imageView.setBackgroundResource(R.drawable.bg_image_placeholder);
+            imageView.setBackgroundResource(R.drawable.img);
 
             // Load image from Firebase URL
             Glide.with(requireContext())
@@ -349,7 +349,7 @@ public class PostEditFragment extends Fragment {
             );
             imageView.setLayoutParams(imageParams);
             imageView.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            imageView.setBackgroundResource(R.drawable.bg_image_placeholder);
+            imageView.setBackgroundResource(R.drawable.img);
 
             // Load local image
             Glide.with(requireContext())

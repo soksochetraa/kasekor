@@ -1,7 +1,7 @@
 <resources>
     <!-- ========== Primary / Brand ========== -->
-    <color name="primary">#0A817F</color>
-    <color name="color_primary">#0A817F</color>
+    <color name="primary">#58BC6D</color>
+    <color name="color_primary">#58BC6D</color>
     <color name="color_primary_dark">#075F5D</color>
     <color name="color_primary_teal">#008B8B</color>
     <color name="color_primary_dark_teal">#003333</color>

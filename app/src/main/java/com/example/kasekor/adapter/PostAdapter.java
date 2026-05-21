@@ -6,7 +6,6 @@ import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.FrameLayout;
 import android.widget.GridLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -265,7 +264,7 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.ViewHolder> {
                 holder.singleImage.setVisibility(View.VISIBLE);
                 Glide.with(context)
                         .load(images.get(0))
-                        .placeholder(R.drawable.bg_image_placeholder)
+                        .placeholder(R.drawable.img)
                         .into(holder.singleImage);
                 break;
 
@@ -273,11 +272,11 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.ViewHolder> {
                 holder.twoImagesLayout.setVisibility(View.VISIBLE);
                 Glide.with(context)
                         .load(images.get(0))
-                        .placeholder(R.drawable.bg_image_placeholder)
+                        .placeholder(R.drawable.img)
                         .into(holder.twoImage1);
                 Glide.with(context)
                         .load(images.get(1))
-                        .placeholder(R.drawable.bg_image_placeholder)
+                        .placeholder(R.drawable.img)
                         .into(holder.twoImage2);
                 break;
 
@@ -285,15 +284,15 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.ViewHolder> {
                 holder.threeImagesLayout.setVisibility(View.VISIBLE);
                 Glide.with(context)
                         .load(images.get(0))
-                        .placeholder(R.drawable.bg_image_placeholder)
+                        .placeholder(R.drawable.img)
                         .into(holder.threeImage1);
                 Glide.with(context)
                         .load(images.get(1))
-                        .placeholder(R.drawable.bg_image_placeholder)
+                        .placeholder(R.drawable.img)
                         .into(holder.threeImage2);
                 Glide.with(context)
                         .load(images.get(2))
-                        .placeholder(R.drawable.bg_image_placeholder)
+                        .placeholder(R.drawable.img)
                         .into(holder.threeImage3);
                 break;
 
@@ -301,24 +300,24 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.ViewHolder> {
                 holder.fourImagesLayout.setVisibility(View.VISIBLE);
                 Glide.with(context)
                         .load(images.get(0))
-                        .placeholder(R.drawable.bg_image_placeholder)
+                        .placeholder(R.drawable.img)
                         .into(holder.fourImage1);
                 if (imageCount > 1) {
                     Glide.with(context)
                             .load(images.get(1))
-                            .placeholder(R.drawable.bg_image_placeholder)
+                            .placeholder(R.drawable.img)
                             .into(holder.fourImage2);
                 }
                 if (imageCount > 2) {
                     Glide.with(context)
                             .load(images.get(2))
-                            .placeholder(R.drawable.bg_image_placeholder)
+                            .placeholder(R.drawable.img)
                             .into(holder.fourImage3);
                 }
                 if (imageCount > 3) {
                     Glide.with(context)
                             .load(images.get(3))
-                            .placeholder(R.drawable.bg_image_placeholder)
+                            .placeholder(R.drawable.img)
                             .into(holder.fourImage4);
                 }
 

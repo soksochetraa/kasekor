@@ -25,8 +25,6 @@ import com.example.kasekor.repository.UserRepository;
 import com.example.kasekor.viewmodel.SharedUserViewModel;
 import androidx.lifecycle.ViewModelProvider;
 
-import java.util.Objects;
-
 public class CommunityAccountFragment extends Fragment {
 
     private static final String ARG_USER_ID = "user_id";
@@ -107,10 +105,7 @@ public class CommunityAccountFragment extends Fragment {
             }
         });
 
-        binding.ViewSellProfile.setOnClickListener(v -> {
-            String userName = binding.tvName.getText().toString();
-            activity.LoadFragment(UserMarketplaceFragment.newInstance(userId, userName));
-        });
+
 
         binding.btnSetting.setOnClickListener(v -> {
             activity.LoadFragment(new SettingFragment());
@@ -186,7 +181,6 @@ public class CommunityAccountFragment extends Fragment {
 
         binding.tvName.setText(user.getFirstName() + " " + user.getLastName());
         binding.tvBio.setText(bio);
-        binding.tvLocation.setText(user.getLocation());
 
         Glide.with(requireContext())
                 .load(user.getProfileImageUrl())

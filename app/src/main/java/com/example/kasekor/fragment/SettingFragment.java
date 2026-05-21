@@ -6,7 +6,12 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
 import android.widget.Toast;
+
+import com.example.kasekor.R;
+import com.google.android.material.button.MaterialButton;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -127,15 +132,54 @@ public class SettingFragment extends Fragment {
 
         int currentMode = ThemeHelper.getSavedThemeMode(requireContext());
 
-        new android.app.AlertDialog.Builder(requireContext())
-                .setTitle("ជ្រើសរើសទម្រង់")
-                .setSingleChoiceItems(THEME_LABELS_KH, currentMode, (dialog, which) -> {
-                    ThemeHelper.setThemeMode(requireContext(), which);
-                    updateThemeLabel();
-                    dialog.dismiss();
-                })
-                .setNegativeButton("បោះបង់", null)
-                .show();
+        android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(requireContext());
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
+        View view = inflater.inflate(R.layout.dialog_theme_chooser, null);
+        builder.setView(view);
+
+        android.app.AlertDialog dialog = builder.create();
+
+        if (dialog.getWindow() != null) {
+            dialog.setCancelable(false);
+            dialog.setCanceledOnTouchOutside(false);
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        }
+
+        RadioGroup radioGroup = view.findViewById(R.id.radioGroupTheme);
+        if (currentMode == 0) {
+            radioGroup.check(R.id.radioSystem);
+        } else if (currentMode == 1) {
+            radioGroup.check(R.id.radioLight);
+        } else if (currentMode == 2) {
+            radioGroup.check(R.id.radioDark);
+        }
+
+        radioGroup.setOnCheckedChangeListener((group, checkedId) -> {
+            int selectedMode = 0;
+            if (checkedId == R.id.radioSystem) {
+                selectedMode = 0;
+            } else if (checkedId == R.id.radioLight) {
+                selectedMode = 1;
+            } else if (checkedId == R.id.radioDark) {
+                selectedMode = 2;
+            }
+
+            ThemeHelper.setThemeMode(requireContext(), selectedMode);
+            updateThemeLabel();
+            dialog.dismiss();
+        });
+
+        MaterialButton btnCancel = view.findViewById(R.id.btnCancel);
+        btnCancel.setOnClickListener(v -> dialog.dismiss());
+
+        dialog.show();
+
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setLayout(
+                    (int) (getResources().getDisplayMetrics().widthPixels * 0.9),
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+            );
+        }
     }
 
     private void updateThemeLabel() {

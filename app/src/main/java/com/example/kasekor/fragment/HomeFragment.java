@@ -20,21 +20,15 @@ import com.example.kasekor.BuildConfig;
 import com.example.kasekor.HomeActivity;
 import com.example.kasekor.R;
 import com.example.kasekor.adapter.FragmentHomeLearninghubAdapter;
-import com.example.kasekor.adapter.FragmentHomeLocationAdapter;
 import com.example.kasekor.adapter.FragmentHomePostCardItemAdapter;
-import com.example.kasekor.adapter.FragmentHomeShoppingCardAdapter;
 
 import com.example.kasekor.databinding.FragmentHomeBinding;
 
 import com.example.kasekor.model.Comment;
 import com.example.kasekor.model.LearninghubCard;
-import com.example.kasekor.model.Location;
 import com.example.kasekor.model.PostCardItem;
-import com.example.kasekor.model.ShoppingItem;
 import com.example.kasekor.repository.LearningHubRepository;
-import com.example.kasekor.repository.LocationRepository;
 import com.example.kasekor.repository.PostCardItemRepository;
-import com.example.kasekor.repository.ShoppingItemRepository;
 import com.example.kasekor.repository.UserRepository;
 import com.example.kasekor.repository.NotificationRepository;
 import com.example.kasekor.repository.IApiCallback;
@@ -53,6 +47,19 @@ import java.util.Collections;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.core.content.ContextCompat;
+import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.location.LocationRequest;
+import com.google.android.gms.location.LocationCallback;
+import com.google.android.gms.location.LocationResult;
+import com.google.android.gms.location.Priority;
+import android.location.Location;
+import com.google.android.gms.tasks.OnSuccessListener;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
@@ -69,14 +76,10 @@ import java.util.concurrent.Executors;
 public class HomeFragment extends Fragment {
 
     private FragmentHomeBinding binding;
-    private FragmentHomeShoppingCardAdapter shoppingAdapter;
     private FragmentHomePostCardItemAdapter postAdapter;
-    private FragmentHomeLocationAdapter locationAdapter;
     private FragmentHomeLearninghubAdapter learninghubAdapter;
     private FirebaseUser currentUser;
 
-    private ShoppingItemRepository shoppingRepository;
-    private LocationRepository locationRepository;
     private LearningHubRepository learninghubRepository;
     private PostCardItemRepository postRepository;
     private NotificationRepository notificationRepository;
@@ -87,14 +90,23 @@ public class HomeFragment extends Fragment {
     private SharedUserViewModel sharedUserViewModel;
     private HomeActivity homeActivity;
     private String userId;
-
-    private final List<ShoppingItem> masterShoppingItems = new ArrayList<>();
-    private String city = "Phnom Penh";
     private DatabaseReference postRef;
     private ValueEventListener postListener;
 
-    private static final String BASE_URL =
-            "https://api.openweathermap.org/data/2.5/weather?q=%s&appid=%s&units=metric&lang=kh";
+    private static final String BASE_URL_COORD =
+            "https://api.openweathermap.org/data/2.5/weather?lat=%f&lon=%f&appid=%s&units=metric&lang=kh";
+
+    private final ActivityResultLauncher<String[]> locationPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), result -> {
+                Boolean fineLocationGranted = result.getOrDefault(Manifest.permission.ACCESS_FINE_LOCATION, false);
+                Boolean coarseLocationGranted = result.getOrDefault(Manifest.permission.ACCESS_COARSE_LOCATION, false);
+                if ((fineLocationGranted != null && fineLocationGranted) || 
+                    (coarseLocationGranted != null && coarseLocationGranted)) {
+                    getLastKnownLocation();
+                } else {
+                    fetchWeatherDataByDefaultCity();
+                }
+            });
 
 
     @Nullable
@@ -107,8 +119,6 @@ public class HomeFragment extends Fragment {
 
         weatherViewModel = new ViewModelProvider(requireActivity()).get(HomeViewModel.class);
         sharedUserViewModel = new ViewModelProvider(requireActivity()).get(SharedUserViewModel.class);
-        shoppingRepository = new ShoppingItemRepository();
-        locationRepository = new LocationRepository();
         learninghubRepository = new LearningHubRepository();
         postRepository = new PostCardItemRepository();
         userRepository = new UserRepository();
@@ -120,26 +130,22 @@ public class HomeFragment extends Fragment {
             userId = homeActivity.getCurrentUserId();
         }
 
-        setupRecyclerView();
+        setupMenuAndProfileListeners();
         setupPostRecyclerView();
-        setupLocationRecyclerView();
         setupLearninghubRecyclerView();
 
         setCurrentDate();
 
-        loadShoppingItems();
         loadPostCardItems();
-        loadLocations();
         loadLearninghubItems();
+        checkLocationPermissionAndFetchWeather();
 
         FirebaseUser firebaseUser = mAuth.getCurrentUser();
         if (firebaseUser != null) {
             sharedUserViewModel.getCurrentUser().observe(getViewLifecycleOwner(), user -> {
                 if (user != null) {
-                    city = normalizeCityName(user.getLocation());
                     binding.tvUsername.setText(user.getLastName());
                     Glide.with(requireContext()).load(user.getProfileImageUrl()).into(binding.btnProfile);
-                    fetchWeatherData();
                     
                     if (user.getModeration() != null) {
                         if (user.isWarned()) {
@@ -179,27 +185,9 @@ public class HomeFragment extends Fragment {
         return binding.getRoot();
     }
 
-    private void setupRecyclerView() {
-        shoppingAdapter = new FragmentHomeShoppingCardAdapter();
-        binding.rvListCardShopItems.setLayoutManager(
-                new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
-        binding.rvListCardShopItems.setAdapter(shoppingAdapter);
-
-        shoppingAdapter.setOnItemClickListener(item -> {
-            if (homeActivity != null) {
-                homeActivity.LoadFragment(DetailItemShoppingFragment.newInstance(item));
-            }
-        });
-
+    private void setupMenuAndProfileListeners() {
         binding.btnProfile.setOnClickListener(v -> {
             if (homeActivity != null) homeActivity.navigateToMyProfile();
-        });
-
-        binding.farmMap.setOnClickListener(v -> {
-            if (homeActivity != null) {
-                homeActivity.showLoading();
-                homeActivity.LoadFragment(new FarmMapFragment());
-            }
         });
 
         binding.btnNotification.setOnClickListener(v -> {
@@ -214,34 +202,15 @@ public class HomeFragment extends Fragment {
             }
         });
 
-        binding.goToMarketplace.setOnClickListener(v -> {
+        binding.goToScanner.setOnClickListener(v -> {
             if (homeActivity != null) {
-                homeActivity.navigateTo(R.id.nav_marketplace, new MarketPlaceMainFragment());
-            }
-        });
-
-        binding.textView13.setOnClickListener(v -> {
-            if (homeActivity != null) {
-                homeActivity.navigateTo(R.id.nav_marketplace, new MarketPlaceMainFragment());
+                homeActivity.LoadFragment(new CornDiseaseScannerFragment());
             }
         });
 
         binding.textView11.setOnClickListener(v -> {
             if (homeActivity != null) {
                 homeActivity.navigateTo(R.id.nav_community, new CommunityFragment());
-            }
-        });
-
-        binding.rvListCardShopItems.addItemDecoration(new RecyclerView.ItemDecoration() {
-            @Override
-            public void getItemOffsets(@NonNull Rect outRect,
-                                       @NonNull View view,
-                                       @NonNull RecyclerView parent,
-                                       @NonNull RecyclerView.State state) {
-                int spacing = getResources().getDimensionPixelSize(R.dimen.item_spacing);
-                int pos = parent.getChildAdapterPosition(view);
-                if (pos == 0) outRect.left = spacing;
-                outRect.right = spacing;
             }
         });
     }
@@ -251,62 +220,6 @@ public class HomeFragment extends Fragment {
         binding.rvListCardForum.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.rvListCardForum.setAdapter(postAdapter);
     }
-
-    private void setupLocationRecyclerView() {
-        locationAdapter = new FragmentHomeLocationAdapter(requireContext());
-        binding.rvListCardLocations.setLayoutManager(
-                new LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false));
-        binding.rvListCardLocations.setAdapter(locationAdapter);
-        
-        binding.tvLocationMore.setOnClickListener(v -> {
-            if (homeActivity != null) {
-                homeActivity.showLoading();
-                homeActivity.LoadFragment(new FarmMapFragment());
-            }
-        });
-        
-        binding.rvListCardLocations.addItemDecoration(new RecyclerView.ItemDecoration() {
-            @Override
-            public void getItemOffsets(@NonNull Rect outRect,
-                                       @NonNull View view,
-                                       @NonNull RecyclerView parent,
-                                       @NonNull RecyclerView.State state) {
-                int spacing = getResources().getDimensionPixelSize(R.dimen.item_spacing);
-                int pos = parent.getChildAdapterPosition(view);
-                if (pos == 0) outRect.left = spacing;
-                outRect.right = spacing;
-            }
-        });
-    }
-
-    private void loadLocations() {
-        locationRepository.getAllLocations(new LocationRepository.LocationCallback<Map<String, Location>>() {
-            @Override
-            public void onSuccess(Map<String, Location> result) {
-                if (result != null) {
-                    List<Location> locationList = new ArrayList<>();
-                    for (Map.Entry<String, Location> entry : result.entrySet()) {
-                        Location loc = entry.getValue();
-                        loc.id = entry.getKey();
-                        locationList.add(loc);
-                    }
-                    // reverse to show latest first
-                    Collections.reverse(locationList);
-                    int count = Math.min(locationList.size(), 5);
-                    if (locationAdapter != null) {
-                        locationAdapter.setLocations(locationList.subList(0, count));
-                    }
-                }
-            }
-
-            @Override
-            public void onFailure(String error) {
-                // ignore
-            }
-        });
-    }
-
-
 
     private void setupLearninghubRecyclerView() {
         learninghubAdapter = new FragmentHomeLearninghubAdapter(requireContext());
@@ -354,51 +267,6 @@ public class HomeFragment extends Fragment {
             }
         });
         learninghubRepository.loadCards();
-    }
-
-
-    // ✅ MAIN FIX: filter warned/hidden/deleted in home
-    private void loadShoppingItems() {
-        // We request more than 5 so filtering still leaves enough items.
-        shoppingRepository.fetchLimitedShoppingItems(30, new ShoppingItemRepository.ShoppingItemCallback<List<ShoppingItem>>() {
-            @Override
-            public void onSuccess(List<ShoppingItem> items) {
-
-                masterShoppingItems.clear();
-
-                if (items != null) {
-                    List<ShoppingItem> filtered = new ArrayList<>();
-                    for (ShoppingItem it : items) {
-                        if (it == null) continue;
-
-                        // skip deleted
-                        if ("deleted".equalsIgnoreCase(it.getStatus())) continue;
-
-                        // skip hidden visibility
-                        if ("hidden".equalsIgnoreCase(it.getVisibility())) continue;
-
-                        // skip warned moderation
-                        if (it.getModeration() != null &&
-                                "warned".equalsIgnoreCase(it.getModeration().getStatus())) {
-                            continue;
-                        }
-
-                        filtered.add(it);
-                    }
-
-                    // take only newest 5 after filtering
-                    int count = Math.min(filtered.size(), 5);
-                    masterShoppingItems.addAll(filtered.subList(0, count));
-                }
-
-                shoppingAdapter.setShoppingItems(new ArrayList<>(masterShoppingItems));
-            }
-
-            @Override
-            public void onError(String errorMsg) {
-                Toast.makeText(requireContext(), errorMsg, Toast.LENGTH_SHORT).show();
-            }
-        });
     }
 
     private long parseTimestamp(String ts) {
@@ -456,12 +324,77 @@ public class HomeFragment extends Fragment {
         binding.tvDate.setText(df.format(cal.getTime()));
     }
 
-    private void fetchWeatherData() {
+    private void checkLocationPermissionAndFetchWeather() {
+        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED ||
+            ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_COARSE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED) {
+            getLastKnownLocation();
+        } else {
+            locationPermissionLauncher.launch(new String[]{
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+            });
+        }
+    }
+
+    private void getLastKnownLocation() {
+        FusedLocationProviderClient fusedLocationClient =
+                LocationServices.getFusedLocationProviderClient(requireActivity());
+        try {
+            fusedLocationClient.getLastLocation()
+                    .addOnSuccessListener(requireActivity(), new OnSuccessListener<Location>() {
+                        @Override
+                        public void onSuccess(Location location) {
+                            if (location != null) {
+                                fetchWeatherData(location.getLatitude(), location.getLongitude());
+                            } else {
+                                requestNewLocationData();
+                            }
+                        }
+                    });
+        } catch (SecurityException e) {
+            Log.e("HomeFragment", "Location permission security exception", e);
+            fetchWeatherDataByDefaultCity();
+        }
+    }
+
+    private void requestNewLocationData() {
+        FusedLocationProviderClient fusedLocationClient =
+                LocationServices.getFusedLocationProviderClient(requireActivity());
+        LocationRequest locationRequest = new LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 5000)
+                .setMinUpdateIntervalMillis(2000)
+                .setMaxUpdates(1)
+                .build();
+        LocationCallback locationCallback = new LocationCallback() {
+            @Override
+            public void onLocationResult(@NonNull LocationResult locationResult) {
+                Location location = locationResult.getLastLocation();
+                if (location != null) {
+                    fetchWeatherData(location.getLatitude(), location.getLongitude());
+                } else {
+                    fetchWeatherDataByDefaultCity();
+                }
+            }
+        };
+        try {
+            fusedLocationClient.requestLocationUpdates(locationRequest, locationCallback, android.os.Looper.getMainLooper());
+        } catch (SecurityException e) {
+            Log.e("HomeFragment", "Error requesting location updates", e);
+            fetchWeatherDataByDefaultCity();
+        }
+    }
+
+    private void fetchWeatherDataByDefaultCity() {
+        fetchWeatherData(11.5564, 104.9282); // Coordinates of Phnom Penh
+    }
+
+    private void fetchWeatherData(double lat, double lon) {
         ExecutorService executor = Executors.newSingleThreadExecutor();
         executor.execute(() -> {
             try {
-                String url = String.format(Locale.getDefault(), BASE_URL,
-                        city.replace(" ", "%20"), BuildConfig.OPENWEATHER_API_KEY);
+                String url = String.format(Locale.getDefault(), BASE_URL_COORD,
+                        lat, lon, BuildConfig.OPENWEATHER_API_KEY);
 
                 HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
                 conn.setRequestMethod("GET");
@@ -476,28 +409,23 @@ public class HomeFragment extends Fragment {
                 JSONObject json = new JSONObject(sb.toString());
                 double temp = json.getJSONObject("main").getDouble("temp");
                 String icon = json.getJSONArray("weather").getJSONObject(0).getString("icon");
+                String cityName = json.getString("name");
 
-                requireActivity().runOnUiThread(() -> binding.tvWeatherLocation.setText(city));
+                requireActivity().runOnUiThread(() -> {
+                    if (binding != null) {
+                        binding.tvWeatherLocation.setText(cityName);
+                    }
+                });
                 weatherViewModel.setWeatherData(temp, icon);
-
 
             } catch (Exception ignored) {
             }
         });
     }
 
-
-
     private void updateWeatherUI(double temp, String icon) {
         binding.tvWeatherNumber.setText(String.format(Locale.getDefault(), "%.0f°", temp));
         binding.weatherIcon.setImageResource(R.drawable.pcloudy);
-    }
-
-    private String normalizeCityName(String input) {
-        if (input == null || input.isEmpty()) return "Phnom Penh";
-        input = input.replace("Province", "").replace("City", "").replace("ខេត្ត", "").trim();
-        input = input.toLowerCase(Locale.ENGLISH);
-        return Character.toUpperCase(input.charAt(0)) + input.substring(1);
     }
 
     private void showLoading() {
@@ -511,7 +439,6 @@ public class HomeFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        loadShoppingItems();
         checkUnreadNotifications();
     }
 

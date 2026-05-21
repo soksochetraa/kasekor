@@ -89,17 +89,7 @@ public class FirebaseDBHelper {
         return getDatabase().getReference("user-posts").child(userId);
     }
 
-    public static DatabaseReference getMarketplaceRef() {
-        return getDatabase().getReference("marketplace");
-    }
 
-    public static DatabaseReference getMarketplaceItemRef(String itemId) {
-        return getMarketplaceRef().child(itemId);
-    }
-
-    public static DatabaseReference getUserMarketplaceRef(String userId) {
-        return getDatabase().getReference("user-marketplace").child(userId);
-    }
 
     public static DatabaseReference getCommunitiesRef() {
         return getDatabase().getReference("communities");

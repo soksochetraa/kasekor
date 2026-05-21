@@ -21,7 +21,7 @@ public class SplashScreenOneActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         binding.nextButton.setOnClickListener(v -> {
-            startActivity(new Intent(this, SplashScreenTwoActivity.class));
+            startActivity(new Intent(this, AuthenticationLogInActivity.class));
             finish();
         });
 

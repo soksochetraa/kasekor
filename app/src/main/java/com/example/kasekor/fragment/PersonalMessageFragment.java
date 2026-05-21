@@ -7,19 +7,15 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.text.TextUtils;
-import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
-import android.widget.ImageView;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -175,7 +171,8 @@ public class PersonalMessageFragment extends Fragment {
 
     private void setupViews() {
         messageAdapter = new MessageAdapter(currentUserId, requireContext(),
-                (message, imageView) -> openImageFullScreen(message.getImageUrl()));
+                (message, imageView) -> openImageFullScreen(message.getImageUrl()),
+                message -> showDeleteMessageDialog(message));
 
         LinearLayoutManager layoutManager = new LinearLayoutManager(requireContext());
         layoutManager.setStackFromEnd(true);
@@ -236,16 +233,16 @@ public class PersonalMessageFragment extends Fragment {
     }
 
     private void showAttachmentOptions() {
-        String[] options = {"Take Photo", "Choose from Gallery", "Cancel"};
-
-        AlertDialog.Builder builder = new AlertDialog.Builder(requireContext());
-        builder.setTitle("Send Image");
-        builder.setItems(options, (dialog, which) -> {
-            if (which == 0) checkAndOpenCamera();
-            else if (which == 1) openImagePicker();
-        });
-        builder.setNegativeButton("Cancel", null);
-        builder.show();
+        if (homeActivity != null) {
+            homeActivity.showDialog(
+                    "Choose how you want to send the image.",
+                    "Camera",
+                    "Gallery",
+                    this::checkAndOpenCamera,
+                    this::openImagePicker,
+                    false
+            );
+        }
     }
 
     private void checkAndOpenCamera() {
@@ -383,6 +380,7 @@ public class PersonalMessageFragment extends Fragment {
                     if (!messageList.isEmpty()) {
                         binding.rvMessages.smoothScrollToPosition(messageAdapter.getItemCount() - 1);
                     }
+                    chatRepository.markMessagesAsRead(chatId, currentUserId);
                 });
             }
 
@@ -623,6 +621,37 @@ public class PersonalMessageFragment extends Fragment {
                 binding.etMessage.setEnabled(true);
                 updateUploadProgress(0);
                 homeActivity.hideLoading();
+            }
+        });
+    }
+
+    private void showDeleteMessageDialog(Message message) {
+        if (homeActivity != null) {
+            homeActivity.showDialog(
+                    "Delete this message for everyone?",
+                    "Delete",
+                    "Cancel",
+                    () -> deleteMessage(message),
+                    () -> {},
+                    false
+            );
+        }
+    }
+
+    private void deleteMessage(Message message) {
+        chatRepository.deleteMessage(chatId, message.getMessageId(), new ChatRepository.ChatCallback<Void>() {
+            @Override
+            public void onSuccess(Void result) {
+                if (isAdded() && getContext() != null) {
+                    Toast.makeText(getContext(), "Message deleted", Toast.LENGTH_SHORT).show();
+                }
+            }
+
+            @Override
+            public void onError(String error) {
+                if (isAdded() && getContext() != null) {
+                    Toast.makeText(getContext(), "Failed to delete message", Toast.LENGTH_SHORT).show();
+                }
             }
         });
     }

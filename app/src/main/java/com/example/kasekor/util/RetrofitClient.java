@@ -8,7 +8,7 @@
     import retrofit2.converter.gson.GsonConverterFactory;
     public class RetrofitClient {
         private static Retrofit retrofit = null;
-        private static String baseUrl = "https://baydigitalecosystemmobileapp-default-rtdb.firebaseio.com/";
+        private static String baseUrl = "https://kasekorr-default-rtdb.asia-southeast1.firebasedatabase.app/";
 
         public static void setBaseUrl(String url) {
             baseUrl = url.endsWith("/") ? url : url + "/";

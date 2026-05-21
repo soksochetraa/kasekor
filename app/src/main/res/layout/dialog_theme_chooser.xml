@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="22dp"
+    android:background="@drawable/bg_dialog"
+    android:padding="20dp">
+
+    <TextView
+        android:id="@+id/dialogTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/kantumruypro_semibold"
+        android:text="ជ្រើសរើសទម្រង់"
+        android:textColor="@color/primary"
+        android:textSize="18sp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <RadioGroup
+        android:id="@+id/radioGroupTheme"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        app:layout_constraintTop_toBottomOf="@id/dialogTitle"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <RadioButton
+            android:id="@+id/radioSystem"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="ប្រព័ន្ធ"
+            android:textSize="16sp"
+            android:textColor="@color/textColors"
+            android:buttonTint="@color/primary"
+            android:fontFamily="@font/kantumruypro_regular" />
+
+        <RadioButton
+            android:id="@+id/radioLight"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="ភ្លឺ"
+            android:textSize="16sp"
+            android:textColor="@color/textColors"
+            android:buttonTint="@color/primary"
+            android:fontFamily="@font/kantumruypro_regular" />
+
+        <RadioButton
+            android:id="@+id/radioDark"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="ងងឹត"
+            android:textSize="16sp"
+            android:textColor="@color/textColors"
+            android:buttonTint="@color/primary"
+            android:fontFamily="@font/kantumruypro_regular" />
+    </RadioGroup>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnCancel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="បោះបង់"
+        android:textColor="@color/primary"
+        app:backgroundTint="@color/white"
+        app:strokeColor="@color/primary"
+        app:strokeWidth="1dp"
+        app:cornerRadius="8dp"
+        android:fontFamily="@font/kantumruypro_regular"
+        app:layout_constraintTop_toBottomOf="@id/radioGroupTheme"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

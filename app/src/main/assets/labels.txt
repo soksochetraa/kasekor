@@ -1,0 +1,11 @@
+blight
+common_rust
+gray_spot
+downy_mildew
+fall_armyworm_frass
+fall_armyworm_larva
+fall_armyworm_larval_damage
+healthy_leaf
+maize_streak_disease
+ear_rot
+healthy_corn

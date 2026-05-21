@@ -3,7 +3,6 @@ package com.example.kasekor.fragment;
 import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 
-import android.app.AlertDialog;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.os.Bundle;

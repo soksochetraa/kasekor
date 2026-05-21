@@ -68,6 +68,30 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <TextView
+        android:id="@+id/textView16"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:fontFamily="@font/kantumruypro_regular"
+        android:text="នាមត្រកូល"
+        android:textColor="@color/textColors"
+        android:textSize="14sp"
+        app:layout_constraintBottom_toTopOf="@+id/etUsername"
+        app:layout_constraintStart_toStartOf="@+id/etUsername" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="8dp"
+        android:layout_marginStart="175dp"
+        android:fontFamily="@font/kantumruypro_regular"
+        android:text="នាមខ្លួន"
+        android:textColor="@color/textColors"
+        android:textSize="14sp"
+        app:layout_constraintBottom_toTopOf="@+id/etUsername"
+        app:layout_constraintStart_toStartOf="@+id/etUsername" />
+
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@id/etUsername"
         android:layout_width="match_parent"
@@ -106,7 +130,7 @@
             android:autofillHints="name"
             android:background="@drawable/bg_edittext1"
             android:fontFamily="@font/kantumruypro_regular"
-            android:hint="ឈ្មោះ"
+            android:hint="នាម ខ្លួន"
             android:inputType="textPersonName"
             android:maxLength="16"
             android:maxLines="1"
@@ -120,13 +144,23 @@
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-
+    <TextView
+        android:id="@+id/textView17"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="15dp"
+        android:fontFamily="@font/kantumruypro_regular"
+        android:text="អ៊ីមែល"
+        android:textColor="@color/textColors"
+        android:textSize="14sp"
+        app:layout_constraintStart_toStartOf="@+id/etUsername"
+        app:layout_constraintTop_toBottomOf="@+id/etUsername" />
 
     <EditText
         android:id="@+id/etEmail"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="15dp"
+        android:layout_marginTop="8dp"
         android:paddingHorizontal="18dp"
         android:background="@drawable/bg_edittext1"
         android:layout_marginHorizontal="35dp"
@@ -140,13 +174,25 @@
         android:textSize="15sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/etUsername" />
+        app:layout_constraintTop_toBottomOf="@+id/textView17" />
+
+    <TextView
+        android:id="@+id/textView18"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="15dp"
+        android:fontFamily="@font/kantumruypro_regular"
+        android:text="ពាក្យសម្ងាត់"
+        android:textColor="@color/textColors"
+        android:textSize="14sp"
+        app:layout_constraintStart_toStartOf="@+id/etUsername"
+        app:layout_constraintTop_toBottomOf="@+id/etEmail" />
 
     <EditText
         android:id="@+id/etPassword"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="15dp"
+        android:layout_marginTop="8dp"
         android:paddingHorizontal="18dp"
         android:background="@drawable/bg_edittext1"
         android:layout_marginHorizontal="35dp"
@@ -161,7 +207,19 @@
         android:drawableEnd="@drawable/ic_eye_open"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/etEmail" />
+        app:layout_constraintTop_toBottomOf="@+id/textView18" />
+
+    <TextView
+        android:id="@+id/textView19"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="15dp"
+        android:fontFamily="@font/kantumruypro_regular"
+        android:text="បញ្ចាក់ពាក្យសម្ងាត់"
+        android:textColor="@color/textColors"
+        android:textSize="14sp"
+        app:layout_constraintStart_toStartOf="@+id/etUsername"
+        app:layout_constraintTop_toBottomOf="@+id/etPassword" />
 
     <LinearLayout
         android:id="@+id/linearLayout"
@@ -170,14 +228,14 @@
         android:orientation="vertical"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/etPassword">
+        app:layout_constraintTop_toBottomOf="@+id/textView19">
 
         <EditText
             android:id="@+id/etConfirmPassword"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="35dp"
-            android:layout_marginTop="15dp"
+            android:layout_marginTop="8dp"
             android:autofillHints="password"
             android:background="@drawable/bg_edittext1"
             android:drawableEnd="@drawable/ic_eye_open"
@@ -235,7 +293,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="35dp"
-        android:layout_marginTop="32dp"
+        android:layout_marginTop="15dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/registerButton">

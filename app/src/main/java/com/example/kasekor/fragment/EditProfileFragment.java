@@ -63,17 +63,6 @@ public class EditProfileFragment extends Fragment {
         userRepository = new UserRepository();
         sharedUserViewModel = new ViewModelProvider(requireActivity()).get(SharedUserViewModel.class);
         userId = getArguments().getString("user_id");
-
-        getParentFragmentManager().setFragmentResultListener(
-                "map_picker_result",
-                this,
-                (requestKey, result) -> {
-                    pendingAddress = result.getString("address", "ទីតាំងបានជ្រើសរើស");
-                    if (binding != null) {
-                        binding.tvLocation.setText(pendingAddress);
-                    }
-                }
-        );
     }
 
     @Override
@@ -94,10 +83,6 @@ public class EditProfileFragment extends Fragment {
                     }
                 }
         );
-
-        if (pendingAddress != null) {
-            binding.tvLocation.setText(pendingAddress);
-        }
 
         ((HomeActivity) requireActivity()).showLoading();
         sharedUserViewModel.getCurrentUser().observe(getViewLifecycleOwner(), user -> {
@@ -148,10 +133,7 @@ public class EditProfileFragment extends Fragment {
             ((HomeActivity) requireActivity()).LoadFragment(new ChangeOrVerifyEmailFragment());
         });
 
-        binding.tvLocation.setOnClickListener(v -> {
-            HomeActivity home = (HomeActivity) getActivity();
-            if (home != null) home.LoadFragment(new MapPickerFragment());
-        });
+
 
         binding.etBio.addTextChangedListener(new TextWatcher() {
             @Override
@@ -265,12 +247,6 @@ public class EditProfileFragment extends Fragment {
 
         binding.btnFullName.setText(u.getFirstName() + " " + u.getLastName());
 
-        if (pendingAddress != null) {
-            binding.tvLocation.setText(pendingAddress);
-        } else {
-            binding.tvLocation.setText(u.getLocation());
-        }
-
         binding.etBio.setText(u.getBio());
         binding.tvBioCounter.setText((u.getBio() == null ? 0 : u.getBio().length()) + " / 100");
         if (!TextUtils.isEmpty(u.getProfileImageUrl())) {
@@ -289,11 +265,6 @@ public class EditProfileFragment extends Fragment {
 
         String newBio = binding.etBio.getText().toString().trim();
         currentUser.setBio(newBio);
-
-        String newLocation = binding.tvLocation.getText().toString().trim();
-        if (!TextUtils.isEmpty(newLocation)) {
-            currentUser.setLocation(newLocation);
-        }
 
         ((HomeActivity) requireActivity()).showLoading();
 
@@ -394,12 +365,10 @@ public class EditProfileFragment extends Fragment {
         if (binding == null) return false;
 
         String currentBio = binding.etBio.getText().toString().trim();
-        String currentLocation = binding.tvLocation.getText().toString().trim();
 
         boolean bioChanged = !currentBio.equals(originalBio);
-        boolean locationChanged = !currentLocation.equals(originalLocation);
 
-        return bioChanged || locationChanged || hasNewImage;
+        return bioChanged || hasNewImage;
     }
 
     private void handleBackNavigation() {

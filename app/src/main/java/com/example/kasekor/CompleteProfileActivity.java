@@ -14,15 +14,21 @@ import android.os.Bundle;
 import android.provider.MediaStore;
 import android.text.TextUtils;
 import android.util.Log;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
+
+import com.google.android.material.button.MaterialButton;
 
 import com.example.kasekor.databinding.ActivityCompleteProfileBinding;
 import com.example.kasekor.model.User;
@@ -187,20 +193,115 @@ public class CompleteProfileActivity extends AppCompatActivity {
         });
     }
 
+    public void showDialog(
+            String messageText,
+            String positiveText,
+            String negativeText,
+            Runnable onPositive,
+            Runnable onNegative,
+            boolean isSingleButton
+    ) {
+        android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(this);
+        LayoutInflater inflater = getLayoutInflater();
+        View view = inflater.inflate(R.layout.custom_dialog, null);
+        builder.setView(view);
+
+        android.app.AlertDialog dialog = builder.create();
+
+        if (dialog.getWindow() != null) {
+            dialog.setCancelable(false);
+            dialog.setCanceledOnTouchOutside(false);
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        }
+
+        ConstraintLayout layoutTwoBtn = view.findViewById(R.id.constraintLayout6);
+        ConstraintLayout layoutOneBtn = view.findViewById(R.id.constraintLayout7);
+
+        TextView message = view.findViewById(R.id.textView1);
+        MaterialButton btnConfirm = view.findViewById(R.id.btnConfirm);
+        MaterialButton btnPositive = view.findViewById(R.id.btnPositive);
+        MaterialButton btnNegative = view.findViewById(R.id.btnNegative);
+
+        message.setText(messageText);
+
+        if (isSingleButton) {
+            if (layoutTwoBtn != null) layoutTwoBtn.setVisibility(View.GONE);
+            if (layoutOneBtn != null) layoutOneBtn.setVisibility(View.VISIBLE);
+
+            btnConfirm.setText(positiveText);
+            btnConfirm.setOnClickListener(v -> {
+                dialog.dismiss();
+                if (onPositive != null) onPositive.run();
+            });
+
+        } else {
+            if (layoutOneBtn != null) layoutOneBtn.setVisibility(View.GONE);
+            if (layoutTwoBtn != null) layoutTwoBtn.setVisibility(View.VISIBLE);
+
+            btnPositive.setText(positiveText);
+            btnNegative.setText(negativeText);
+
+            btnPositive.setOnClickListener(v -> {
+                dialog.dismiss();
+                if (onPositive != null) onPositive.run();
+            });
+
+            btnNegative.setOnClickListener(v -> {
+                dialog.dismiss();
+                if (onNegative != null) onNegative.run();
+            });
+        }
+
+        dialog.show();
+
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setLayout(
+                    (int) (getResources().getDisplayMetrics().widthPixels * 0.9),
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+            );
+        }
+    }
+
     private void showImageChangeDialog() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle("Profile Picture");
-        builder.setMessage("Do you want to change your profile picture?");
-        builder.setPositiveButton("Change", (dialog, which) -> {
+        android.app.AlertDialog.Builder builder = new android.app.AlertDialog.Builder(this);
+        LayoutInflater inflater = getLayoutInflater();
+        View view = inflater.inflate(R.layout.dialog_profile_picture, null);
+        builder.setView(view);
+
+        android.app.AlertDialog dialog = builder.create();
+
+        if (dialog.getWindow() != null) {
+            dialog.setCancelable(false);
+            dialog.setCanceledOnTouchOutside(false);
+            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        }
+
+        MaterialButton btnChange = view.findViewById(R.id.btnChange);
+        MaterialButton btnRemove = view.findViewById(R.id.btnRemove);
+        MaterialButton btnCancel = view.findViewById(R.id.btnCancel);
+
+        btnChange.setOnClickListener(v -> {
+            dialog.dismiss();
             checkAndRequestGalleryPermission();
         });
-        builder.setNegativeButton("Cancel", (dialog, which) -> {
+
+        btnRemove.setOnClickListener(v -> {
             dialog.dismiss();
-        });
-        builder.setNeutralButton("Remove", (dialog, which) -> {
             removeImage();
         });
-        builder.show();
+
+        btnCancel.setOnClickListener(v -> {
+            dialog.dismiss();
+        });
+
+        dialog.show();
+
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setLayout(
+                    (int) (getResources().getDisplayMetrics().widthPixels * 0.9),
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+            );
+        }
     }
 
     private void removeImage() {
@@ -212,18 +313,14 @@ public class CompleteProfileActivity extends AppCompatActivity {
     }
 
     private void showPermissionDeniedDialog() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle("Permission Required");
-        builder.setMessage("Gallery permission is required to select a profile picture. Please enable it in app settings.");
-        builder.setPositiveButton("Open Settings", (dialog, which) -> {
-            openAppSettings();
-        });
-        builder.setNegativeButton("Cancel", (dialog, which) -> {
-            dialog.dismiss();
-            Toast.makeText(this, "You can continue without a profile picture", Toast.LENGTH_LONG).show();
-        });
-        builder.setCancelable(false);
-        builder.show();
+        showDialog(
+                "Gallery permission is required to select a profile picture. Please enable it in app settings.",
+                "Open Settings",
+                "Cancel",
+                this::openAppSettings,
+                () -> Toast.makeText(this, "You can continue without a profile picture", Toast.LENGTH_LONG).show(),
+                false
+        );
     }
 
     private void openAppSettings() {
@@ -261,21 +358,20 @@ public class CompleteProfileActivity extends AppCompatActivity {
     }
 
     private void showPermissionRationaleDialog() {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle("Permission Needed");
-        builder.setMessage("This app needs gallery access to let you select a profile picture. Would you like to grant permission?");
-        builder.setPositiveButton("Grant", (dialog, which) -> {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                requestPermissionLauncher.launch(Manifest.permission.READ_MEDIA_IMAGES);
-            } else {
-                requestPermissionLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE);
-            }
-        });
-        builder.setNegativeButton("Not Now", (dialog, which) -> {
-            dialog.dismiss();
-            Toast.makeText(this, "You can continue without a profile picture", Toast.LENGTH_LONG).show();
-        });
-        builder.show();
+        showDialog(
+                "This app needs gallery access to let you select a profile picture. Would you like to grant permission?",
+                "Grant",
+                "Not Now",
+                () -> {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        requestPermissionLauncher.launch(Manifest.permission.READ_MEDIA_IMAGES);
+                    } else {
+                        requestPermissionLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE);
+                    }
+                },
+                () -> Toast.makeText(this, "You can continue without a profile picture", Toast.LENGTH_LONG).show(),
+                false
+        );
     }
 
     private void openGalleryIntent() {
@@ -440,12 +536,6 @@ public class CompleteProfileActivity extends AppCompatActivity {
             if (imageUri != null) {
                 displayImage(imageUri);
             }
-        } else if (requestCode == PICK_LOCATION_REQUEST && resultCode == RESULT_OK && data != null) {
-            String province = data.getStringExtra("province");
-            if (createdUser != null && province != null) {
-                createdUser.setLocation(province);
-                updateUserLocation(createdUser);
-            }
         }
     }
 
@@ -598,16 +688,14 @@ public class CompleteProfileActivity extends AppCompatActivity {
         if (!TextUtils.isEmpty(email) && !TextUtils.isEmpty(password)) {
             FirebaseAuth.getInstance().signInWithEmailAndPassword(email, password)
                     .addOnSuccessListener(authResult -> {
-                        Intent intent = new Intent(CompleteProfileActivity.this, MapPickerActivity.class);
-                        startActivityForResult(intent, PICK_LOCATION_REQUEST);
+                        navigateToHome();
                     })
                     .addOnFailureListener(e -> {
                         Toast.makeText(this, "Auto-login failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                         navigateToHome();
                     });
         } else {
-            Intent intent = new Intent(this, MapPickerActivity.class);
-            startActivityForResult(intent, PICK_LOCATION_REQUEST);
+            navigateToHome();
         }
     }
 

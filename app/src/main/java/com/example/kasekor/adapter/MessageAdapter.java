@@ -44,6 +44,7 @@ public class MessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
     private final Context context;
     private final String currentUserId;
     private final OnImageClickListener imageClickListener;
+    private final OnMessageLongClickListener longClickListener;
 
     private final List<ChatListItem> displayItems = new ArrayList<>();
     NotificationRepository notificationRepository = new NotificationRepository();
@@ -52,10 +53,15 @@ public class MessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         void onImageClick(Message message, ImageView imageView);
     }
 
-    public MessageAdapter(String currentUserId, Context context, OnImageClickListener listener) {
+    public interface OnMessageLongClickListener {
+        void onMessageLongClick(Message message);
+    }
+
+    public MessageAdapter(String currentUserId, Context context, OnImageClickListener listener, OnMessageLongClickListener longClickListener) {
         this.currentUserId = currentUserId;
         this.context = context;
         this.imageClickListener = listener;
+        this.longClickListener = longClickListener;
     }
 
     public void submitMessages(List<Message> messages) {
@@ -287,7 +293,7 @@ public class MessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         }
     }
 
-    static class TextNoTimeViewHolder extends RecyclerView.ViewHolder {
+    class TextNoTimeViewHolder extends RecyclerView.ViewHolder {
         TextView tvMessage;
 
         TextNoTimeViewHolder(@NonNull View itemView) {
@@ -297,10 +303,14 @@ public class MessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
 
         void bind(Message message) {
             tvMessage.setText(message.getText());
+            itemView.setOnLongClickListener(v -> {
+                if (longClickListener != null) longClickListener.onMessageLongClick(message);
+                return true;
+            });
         }
     }
 
-    static class TextWithTimeViewHolder extends RecyclerView.ViewHolder {
+    class TextWithTimeViewHolder extends RecyclerView.ViewHolder {
         TextView tvMessage;
         TextView tvTime;
 
@@ -313,6 +323,10 @@ public class MessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         void bind(Message message) {
             tvMessage.setText(message.getText());
             tvTime.setText(TimeUtils.formatTime(message.getTimestamp()));
+            itemView.setOnLongClickListener(v -> {
+                if (longClickListener != null) longClickListener.onMessageLongClick(message);
+                return true;
+            });
         }
     }
 
@@ -360,6 +374,11 @@ public class MessageAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 if (imageClickListener != null && message.getImageUrl() != null && !message.getImageUrl().isEmpty()) {
                     imageClickListener.onImageClick(message, imgMessage);
                 }
+            });
+
+            itemView.setOnLongClickListener(v -> {
+                if (longClickListener != null) longClickListener.onMessageLongClick(message);
+                return true;
             });
         }
     }

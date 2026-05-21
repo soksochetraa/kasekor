@@ -10,10 +10,6 @@
         android:title="សហគមន៍"
         android:icon="@drawable/community_default" />
 
-    <item
-        android:id="@+id/nav_marketplace"
-        android:title="ផ្សារ"
-        android:icon="@drawable/marketplace_defualt" />
 
     <item
         android:id="@+id/nav_message"

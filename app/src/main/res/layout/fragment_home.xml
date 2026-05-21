@@ -218,108 +218,68 @@
                     android:layout_height="wrap_content"
                     app:layout_constraintTop_toBottomOf="@+id/textView9">
 
-                    <GridLayout
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:alignmentMode="alignMargins"
-                        android:columnCount="2"
-                        android:columnOrderPreserved="false"
+                        android:orientation="vertical"
                         android:padding="8dp"
-                        android:rowCount="2"
-                        app:layout_constraintTop_toTopOf="parent">
-
-                        <androidx.constraintlayout.widget.ConstraintLayout
-                            android:id="@+id/farmMap"
-                            android:layout_width="0dp"
-                            android:layout_height="80dp"
-                            android:layout_columnWeight="1"
-                            android:layout_gravity="fill"
-                            android:layout_margin="4dp"
-                            android:layout_rowWeight="1"
-                            android:background="@drawable/bg_btn_feature1"
-                            android:clickable="true"
-                            android:focusable="true">
-
-                            <ImageView
-                                android:id="@+id/imageView2"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="12dp"
-                                android:layout_marginTop="12dp"
-                                android:src="@drawable/ic_location"
-                                app:layout_constraintStart_toStartOf="parent"
-                                app:layout_constraintTop_toTopOf="parent" />
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginHorizontal="10dp"
-                                android:layout_marginTop="15dp"
-                                android:drawableEnd="@drawable/ic_arrow_right"
-                                android:fontFamily="@font/kantumruypro_regular"
-                                android:text="ផែនទី"
-                                android:textColor="@color/textColors"
-                                android:textSize="17sp"
-                                app:layout_constraintStart_toStartOf="parent"
-                                app:layout_constraintTop_toBottomOf="@+id/imageView2" />
-
-                        </androidx.constraintlayout.widget.ConstraintLayout>
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintEnd_toEndOf="parent">
 
                         <androidx.constraintlayout.widget.ConstraintLayout
                             android:id="@+id/go_to_learninghub"
-                            android:layout_width="0dp"
+                            android:layout_width="match_parent"
                             android:layout_height="80dp"
-                            android:layout_columnWeight="1"
-                            android:layout_gravity="fill"
                             android:layout_margin="4dp"
-                            android:layout_rowWeight="1"
                             android:background="@drawable/bg_btn_feature1"
                             android:clickable="true"
                             android:focusable="true">
 
                             <ImageView
                                 android:id="@+id/imageView3"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="12dp"
-                                android:layout_marginTop="12dp"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:layout_marginStart="16dp"
                                 android:src="@drawable/ic_book"
+                                app:layout_constraintBottom_toBottomOf="parent"
                                 app:layout_constraintStart_toStartOf="parent"
                                 app:layout_constraintTop_toTopOf="parent" />
 
                             <TextView
-                                android:layout_width="match_parent"
+                                android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_marginHorizontal="10dp"
-                                android:layout_marginTop="15dp"
+                                android:layout_marginHorizontal="16dp"
                                 android:drawableEnd="@drawable/ic_arrow_right"
                                 android:fontFamily="@font/kantumruypro_regular"
                                 android:text="ចំណេះដឹង"
                                 android:textColor="@color/textColors"
-                                android:textSize="17sp"
-                                app:layout_constraintStart_toStartOf="parent"
-                                app:layout_constraintTop_toBottomOf="@+id/imageView3" />
+                                android:textSize="22sp"
+                                app:layout_constraintBottom_toBottomOf="parent"
+                                app:layout_constraintEnd_toEndOf="parent"
+                                app:layout_constraintStart_toEndOf="@+id/imageView3"
+                                app:layout_constraintTop_toTopOf="parent" />
 
                         </androidx.constraintlayout.widget.ConstraintLayout>
 
                         <androidx.constraintlayout.widget.ConstraintLayout
-                            android:id="@+id/go_to_marketplace"
-                            android:layout_width="0dp"
+                            android:id="@+id/go_to_scanner"
+                            android:layout_width="match_parent"
                             android:layout_height="80dp"
-                            android:layout_columnSpan="2"
-                            android:layout_gravity="fill"
                             android:layout_margin="4dp"
                             android:background="@drawable/bg_btn_feature2"
+                            android:backgroundTint="@color/color_primary"
                             android:clickable="true"
                             android:focusable="true">
 
                             <ImageView
-                                android:id="@+id/imageView4"
-                                android:layout_width="56dp"
-                                android:layout_height="56dp"
-                                android:layout_marginStart="12dp"
-                                android:layout_marginTop="12dp"
-                                android:src="@drawable/ic_marketplace"
+                                android:id="@+id/ivScannerIcon"
+                                android:layout_width="48dp"
+                                android:layout_height="48dp"
+                                android:layout_marginStart="16dp"
+                                android:src="@drawable/ico_scan"
+                                app:layout_constraintBottom_toBottomOf="parent"
                                 app:layout_constraintStart_toStartOf="parent"
                                 app:layout_constraintTop_toTopOf="parent"
                                 app:tint="@color/white" />
@@ -327,21 +287,21 @@
                             <TextView
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
-                                android:layout_marginHorizontal="10dp"
+                                android:layout_marginHorizontal="16dp"
                                 android:drawableEnd="@drawable/ic_arrow_right"
                                 android:drawableTint="@color/white"
                                 android:fontFamily="@font/kantumruypro_regular"
-                                android:text="ផ្សារ"
+                                android:text="ស្កែនរកជំងឺពោត"
                                 android:textColor="@color/white"
-                                android:textSize="24sp"
+                                android:textSize="22sp"
                                 app:layout_constraintBottom_toBottomOf="parent"
                                 app:layout_constraintEnd_toEndOf="parent"
-                                app:layout_constraintStart_toEndOf="@+id/imageView4"
+                                app:layout_constraintStart_toEndOf="@+id/ivScannerIcon"
                                 app:layout_constraintTop_toTopOf="parent" />
 
                         </androidx.constraintlayout.widget.ConstraintLayout>
 
-                    </GridLayout>
+                    </LinearLayout>
 
                 </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -362,10 +322,10 @@
                     android:id="@+id/rvListCardForum"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="15dp"
+                    android:layout_marginTop="8dp"
                     android:nestedScrollingEnabled="false"
-                    android:paddingHorizontal="10dp"
                     app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintHorizontal_bias="0.0"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toBottomOf="@+id/textView10" />
 
@@ -383,80 +343,6 @@
                     app:layout_constraintTop_toBottomOf="@+id/rvListCardForum" />
 
                 <TextView
-                    android:id="@+id/textView12"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:layout_marginTop="10dp"
-                    android:fontFamily="@font/kantumruypro_semibold"
-                    android:text="ទំនិញថ្មីៗ"
-                    android:textColor="@color/textColors"
-                    android:textSize="20sp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/textView11" />
-
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/rvListCardShopItems"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:nestedScrollingEnabled="false"
-                    android:paddingHorizontal="10dp"
-                    android:layout_marginTop="10dp"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/textView12" />
-
-                <TextView
-                    android:id="@+id/textView13"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="15dp"
-                    android:fontFamily="@font/kantumruypro_semibold"
-                    android:text="មើលផ្សេងទៀត"
-                    android:textColor="@color/primary"
-                    android:textSize="14sp"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/rvListCardShopItems" />
-
-                <TextView
-                    android:id="@+id/tvLocationTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:layout_marginTop="20dp"
-                    android:fontFamily="@font/kantumruypro_semibold"
-                    android:text="ទីតាំងកសិដ្ឋាន"
-                    android:textColor="@color/textColors"
-                    android:textSize="20sp"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/textView13" />
-
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/rvListCardLocations"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:nestedScrollingEnabled="false"
-                    android:paddingHorizontal="10dp"
-                    android:layout_marginTop="10dp"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/tvLocationTitle" />
-
-                <TextView
-                    android:id="@+id/tvLocationMore"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:fontFamily="@font/kantumruypro_semibold"
-                    android:text="មើលផ្សេងទៀត"
-                    android:textColor="@color/primary"
-                    android:textSize="14sp"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/rvListCardLocations" />
-
-                <TextView
                     android:id="@+id/tvLearninghubTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -467,7 +353,7 @@
                     android:textColor="@color/textColors"
                     android:textSize="20sp"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/tvLocationMore" />
+                    app:layout_constraintTop_toBottomOf="@+id/textView11" />
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rvListCardLearninghub"

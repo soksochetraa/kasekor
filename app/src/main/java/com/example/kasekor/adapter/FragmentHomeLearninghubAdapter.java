@@ -5,7 +5,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
-import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.ImageButton;
 
@@ -18,7 +17,6 @@ import com.bumptech.glide.request.RequestOptions;
 import com.example.kasekor.HomeActivity;
 import com.example.kasekor.R;
 import com.example.kasekor.fragment.CardDetailFragment;
-import com.example.kasekor.fragment.LearninghubFragment;
 import com.example.kasekor.model.LearninghubCard;
 import android.os.Bundle;
 

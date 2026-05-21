@@ -15,7 +15,6 @@ import com.example.kasekor.viewmodel.SharedUserViewModel;
 import androidx.lifecycle.ViewModelProvider;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
-import androidx.appcompat.app.AlertDialog;
 import android.text.TextUtils;
 import com.example.kasekor.HomeActivity;
 

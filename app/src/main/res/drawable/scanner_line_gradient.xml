@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Glow effect behind the scan line -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:startColor="#0058BC6D"
+                android:centerColor="#8058BC6D"
+                android:endColor="#0058BC6D"
+                android:angle="0"/>
+            <size android:height="24dp"/>
+        </shape>
+    </item>
+    <!-- Sharp scan line -->
+    <item android:top="10dp" android:bottom="10dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:startColor="#0058BC6D"
+                android:centerColor="#FF58BC6D"
+                android:endColor="#0058BC6D"
+                android:angle="0"/>
+            <size android:height="4dp"/>
+        </shape>
+    </item>
+</layer-list>

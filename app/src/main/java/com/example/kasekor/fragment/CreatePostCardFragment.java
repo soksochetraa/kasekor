@@ -5,7 +5,6 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.util.Log;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -28,8 +27,6 @@ import com.bumptech.glide.Glide;
 import com.example.kasekor.R;
 import com.example.kasekor.databinding.FragmentCreatePostCardBinding;
 import com.example.kasekor.model.PostCardItem;
-import com.example.kasekor.model.User;
-import com.example.kasekor.repository.UserRepository;
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.auth.FirebaseAuth;
@@ -227,7 +224,7 @@ public class CreatePostCardFragment extends Fragment {
             );
             imageView.setLayoutParams(imageParams);
             imageView.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            imageView.setBackgroundResource(R.drawable.bg_image_placeholder);
+            imageView.setBackgroundResource(R.drawable.img);
 
             Glide.with(this)
                     .load(uri)

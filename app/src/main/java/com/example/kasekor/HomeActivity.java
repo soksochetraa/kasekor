@@ -25,8 +25,8 @@ import com.example.kasekor.databinding.ActivityHomeBinding;
 import com.example.kasekor.fragment.CommunityAccountFragment;
 import com.example.kasekor.fragment.CommunityFragment;
 import com.example.kasekor.fragment.EditProfileFragment;
+import com.example.kasekor.fragment.CornDiseaseScannerFragment;
 import com.example.kasekor.fragment.HomeFragment;
-import com.example.kasekor.fragment.MarketPlaceMainFragment;
 import com.example.kasekor.fragment.MessageFragment;
 import com.example.kasekor.fragment.PhoneNumberVerifyingFragment;
 import com.example.kasekor.fragment.PostDetailFragment;
@@ -59,7 +59,6 @@ public class HomeActivity extends AppCompatActivity {
     static {
         TOP_LEVEL_FRAGMENTS.add(HomeFragment.class);
         TOP_LEVEL_FRAGMENTS.add(CommunityFragment.class);
-        TOP_LEVEL_FRAGMENTS.add(MarketPlaceMainFragment.class);
         TOP_LEVEL_FRAGMENTS.add(MessageFragment.class);
     }
 
@@ -120,8 +119,7 @@ public class HomeActivity extends AppCompatActivity {
                 LoadFragment(new HomeFragment());
             } else if (itemId == R.id.nav_community) {
                 LoadFragment(new CommunityFragment());
-            } else if (itemId == R.id.nav_marketplace) {
-                LoadFragment(new MarketPlaceMainFragment());
+
             } else if (itemId == R.id.nav_message) {
                 LoadFragment(new MessageFragment());
             } else if (itemId == R.id.nav_profile) {
@@ -297,6 +295,7 @@ public class HomeActivity extends AppCompatActivity {
      * @deprecated Prefer relying on the centralized back-stack listener.
      *             Kept for edge cases where a fragment must force-hide.
      */
+    @Deprecated
     public void hideBottomNavigation() {
         setBottomNavigationVisible(false);
     }
@@ -305,6 +304,7 @@ public class HomeActivity extends AppCompatActivity {
      * @deprecated Prefer relying on the centralized back-stack listener.
      *             Kept for edge cases where a fragment must force-show.
      */
+    @Deprecated
     public void showBottomNavigation() {
         setBottomNavigationVisible(true);
     }
@@ -323,7 +323,6 @@ public class HomeActivity extends AppCompatActivity {
         if (TOP_LEVEL_FRAGMENTS.contains(current.getClass())) {
             shouldShow = true;
         } else if (current instanceof CommunityAccountFragment) {
-            // Own profile tab → show nav; other user's profile → hide
             String profileUserId = current.getArguments() != null
                     ? current.getArguments().getString("user_id")
                     : null;

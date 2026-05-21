@@ -223,15 +223,39 @@ public class ChatAdapter extends RecyclerView.Adapter<ChatAdapter.ViewHolder> {
     }
 
     public void updateData(List<Chat> newChatList) {
+        List<Chat> newList = newChatList != null ? newChatList : new ArrayList<>();
+        androidx.recyclerview.widget.DiffUtil.DiffResult diffResult = androidx.recyclerview.widget.DiffUtil.calculateDiff(new androidx.recyclerview.widget.DiffUtil.Callback() {
+            @Override
+            public int getOldListSize() {
+                return chatList.size();
+            }
+
+            @Override
+            public int getNewListSize() {
+                return newList.size();
+            }
+
+            @Override
+            public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
+                return chatList.get(oldItemPosition).getChatId().equals(newList.get(newItemPosition).getChatId());
+            }
+
+            @Override
+            public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
+                Chat oldC = chatList.get(oldItemPosition);
+                Chat newC = newList.get(newItemPosition);
+                return oldC.getLastMessageTime() == newC.getLastMessageTime() &&
+                        oldC.getUnreadCount() == newC.getUnreadCount() &&
+                        android.text.TextUtils.equals(oldC.getLastMessage(), newC.getLastMessage());
+            }
+        });
         this.chatList.clear();
-        this.chatList.addAll(newChatList != null ? newChatList : new ArrayList<>());
-        notifyDataSetChanged();
+        this.chatList.addAll(newList);
+        diffResult.dispatchUpdatesTo(this);
     }
 
     public void filterList(List<Chat> filteredList) {
-        this.chatList.clear();
-        this.chatList.addAll(filteredList != null ? filteredList : new ArrayList<>());
-        notifyDataSetChanged();
+        updateData(filteredList);
     }
 
     public void addChat(Chat chat) {

@@ -105,12 +105,11 @@ public class MessageFragment extends Fragment {
                 (chat, position) -> {
                     if (chat == null) return;
 
-                    new androidx.appcompat.app.AlertDialog.Builder(requireContext())
-                            .setTitle("Delete chat?")
-                            .setMessage("This will permanently delete this conversation for both users. This action cannot be undone.")
-                            .setCancelable(false)
-                            .setPositiveButton("Delete", (dialog, which) -> {
-
+                    homeActivity.showDialog(
+                            "This will permanently delete this conversation for both users. This action cannot be undone.",
+                            "Delete",
+                            "Cancel",
+                            () -> {
                                 Chat removed = chat;
                                 int removedPos = position;
 
@@ -134,13 +133,12 @@ public class MessageFragment extends Fragment {
                                             }
                                         }
                                 );
-
-                            })
-                            .setNegativeButton("Cancel", (dialog, which) -> {
+                            },
+                            () -> {
                                 chatAdapter.notifyItemChanged(position);
-                                dialog.dismiss();
-                            })
-                            .show();
+                            },
+                            false
+                    );
                 }
         );
     }
@@ -278,6 +276,7 @@ public class MessageFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
+        swipeHelper = null;
         binding = null;
     }
 

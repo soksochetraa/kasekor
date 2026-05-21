@@ -52,9 +52,15 @@ public class UserRepository {
             @Override
             public void onResponse(@NonNull Call<Map<String, User>> call,
                                    @NonNull Response<Map<String, User>> response) {
-                if (response.isSuccessful() && response.body() != null)
-                    callback.onSuccess(response.body());
-                else callback.onError(response.message());
+                if (response.isSuccessful()) {
+                    if (response.body() != null) {
+                        callback.onSuccess(response.body());
+                    } else {
+                        callback.onSuccess(new java.util.HashMap<>());
+                    }
+                } else {
+                    callback.onError(response.message());
+                }
             }
 
             @Override
@@ -68,9 +74,15 @@ public class UserRepository {
         userService.getUserById(userId).enqueue(new Callback<User>() {
             @Override
             public void onResponse(@NonNull Call<User> call, @NonNull Response<User> response) {
-                if (response.isSuccessful() && response.body() != null)
-                    callback.onSuccess(response.body());
-                else callback.onError(response.message());
+                if (response.isSuccessful()) {
+                    if (response.body() != null) {
+                        callback.onSuccess(response.body());
+                    } else {
+                        callback.onError("User not found");
+                    }
+                } else {
+                    callback.onError(response.message());
+                }
             }
 
             @Override
@@ -164,8 +176,12 @@ public class UserRepository {
             @Override
             public void onResponse(@NonNull Call<Map<String, User>> call,
                                    @NonNull Response<Map<String, User>> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    callback.onSuccess(response.body());
+                if (response.isSuccessful()) {
+                    if (response.body() != null) {
+                        callback.onSuccess(response.body());
+                    } else {
+                        callback.onSuccess(new java.util.HashMap<>());
+                    }
                 } else {
                     callback.onError(response.message());
                 }
@@ -182,13 +198,17 @@ public class UserRepository {
         userService.getUserById(userId).enqueue(new Callback<User>() {
             @Override
             public void onResponse(@NonNull Call<User> call, @NonNull Response<User> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    User user = response.body();
-                    Map<String, String> fullNames = Map.of(
-                            "firstName", user.getFirstName(),
-                            "lastName", user.getLastName()
-                    );
-                    callback.onSuccess(fullNames);
+                if (response.isSuccessful()) {
+                    if (response.body() != null) {
+                        User user = response.body();
+                        Map<String, String> fullNames = Map.of(
+                                "firstName", user.getFirstName(),
+                                "lastName", user.getLastName()
+                        );
+                        callback.onSuccess(fullNames);
+                    } else {
+                        callback.onError("User not found");
+                    }
                 } else {
                     callback.onError(response.message());
                 }
@@ -204,10 +224,14 @@ public class UserRepository {
         userService.getUserById(userId).enqueue(new Callback<>() {
             @Override
             public void onResponse(@NonNull Call<User> call, @NonNull Response<User> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    User user = response.body();
-                    String profileImageUrl = user.getProfileImageUrl();
-                    callback.onSuccess(profileImageUrl);
+                if (response.isSuccessful()) {
+                    if (response.body() != null) {
+                        User user = response.body();
+                        String profileImageUrl = user.getProfileImageUrl();
+                        callback.onSuccess(profileImageUrl);
+                    } else {
+                        callback.onError("User not found");
+                    }
                 } else {
                     callback.onError(response.message());
                 }
